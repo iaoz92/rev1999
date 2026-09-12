@@ -1,0 +1,148 @@
+角色	角色编号	台词数	场景数	主要表	身份说明
+莫莉德尔	3121	236	7	hero_story_plot	
+玛蒂尔达	3041	167	13	hero_story_plot	
+小春雀儿	3006	149	12	hero_story_plot	
+洋葱头	3054	142	8	hero_story_plot	
+柏林以东	3020	139	9	hero_story_plot	
+阿尔古斯	3097	135	25	activity163_dialog	
+乐师	-	119	7	hero_story_plot	葛天轶事《有琴歌》中的实质剧情角色——江湖骗子、斫琴匠之子，只有乳名「凤凰儿」；**他不是叙述者**
+葛天	3084	117	8	hero_story_plot	
+讣告人	3037	105	8	hero_story_plot	
+百夫长	3032	102	9	hero_story_plot	
+X	3010	72	7	hero_story_plot	
+星锑	3025	69	16	hero_story_plot	
+穆勒	-	69	5	hero_story_plot	讣告人轶事《墓碑博物馆》(3.1「长夜鸣笛」)中的具名逝者，会说话的墓碑
+白朗姆	3101	68	14	dialog_step	
+37	3066	61	30	activity130_dialog	
+J	3094	54	8	dialog_step	
+亚当	-	46	11	activity163_dialog	「红墙」（阿尔古斯角色剧情，属「77号往事」）中的具名配角——**该活动归属本身是待证实的推断**
+梁月	3110	44	6	dialog_step	
+洛伦兹蝴蝶	3139	39	4	hero_story_plot	
+APPLe	3028	35	19	dialog_step	
+史密斯	-	34	6	hero_story_plot	同《墓碑博物馆》中的另一块墓碑，自称「我名叫史密斯」
+十四行诗	3023	33	6	dialog_step	
+波蒂埃	630408	33	4	dialog_step	波蒂埃（Poitier）—— **洛杉矶警局警官**、梁月的教官；活动「唐人街影话」(2.5)。注意：不是芝诺军校教官
+莉娅	-	31	1	hero_story_plot	柏林以东轶事《矢车菊说起的那一年》pt.01 的来电听众（东柏林女学生）
+海伦娜	-	31	1	hero_story_plot	柏林以东当年放走的钢琴家，pt.07 最后一位来电者
+维拉	3087	28	4	chapter_map_element_dialog	
+环状水星	3095	28	4	dialog_step	
+乌尔里希	3107	28	5	dialog_step	
+苏菲亚	516001	26	11	activity130_dialog	苏菲亚（Sophia）—— 阿派朗 √2，后成为重塑之手领袖
+卡珊德拉	3124	26	10	odyssey_dialog_element	
+施密茨女士	-	26	1	hero_story_plot	柏林以东的前老师、前斯塔西上级
+洛佩拉	3102	25	4	hero_story_plot	
+拉文德	-	25	7	hero_story_plot	拉文德（Lavender）—— 玛蒂尔达的同学／朋友，出现在玛蒂尔达轶事多幕
+维尔汀	300101	24	6	dialog_step	维尔汀（Vertin）—— 本作主角，「司辰」，由玩家扮演
+克林特	-	24	1	hero_story_plot	柏林以东轶事 pt.03 的来电听众（与父母重逢的老人）
+芭卡洛儿	3108	23	3	room_character_dialog	
+苏芙比	3009	22	11	dialog_step	
+沙丝绒	3075	21	6	dialog_step	
+虚构集	3114	20	4	dialog_step	
+克努特	-	19	3	chapter_map_element_dialog	克努特（Knut）—— 有独立 NPC 词条；「再见，来亚什基」小径剧情
+邓肯先生	3103	19	5	dialog_step	
+空脑袋	3112	19	2	dialog_step	
+嚼嚼松果	3115	17	4	dialog_step	
+康斯坦丁	506810	17	2	dialog_step	康斯坦丁（Constantine）—— 女性，圣洛夫基金会**副会长**（不是会长），主线第 3–4 章的政治操盘手
+乌里扬娜	-	16	2	chapter_map_element_dialog	「再见，来亚什基」小径剧情中的教师，台词中被称「乌里扬娜老师」
+唐吉老爹	626301	16	1	dialog_step	唐吉老爹 —— 华人餐馆老板，J 兄妹的恩人与据点；活动「飞驰！明日之城」(2.0)
+鲍里斯	637501	16	2	dialog_step	鲍里斯（Pyrrhos）—— 保加利亚血食怪，尼卡检查站军官，主线「长夜鸣笛」
+军长伊万	529613	16	2	dialog_step	伊万·伊万诺维奇·布拉科夫（Ivan Ivanovich Burakov）—— 军长
+斯捷尔诺娃	529801	16	2	dialog_step	莎宾娜·斯捷尔诺娃（Sabina Sternova）—— 即台词中被称呼的「莎宾娜」
+图图石子	3109	15	2	room_character_dialog	
+奇星	630615	15	1	dialog_step	奇星（Qi Xing）——《神秘警探C07》主演、梁月的童年偶像，后成为反派「针人」；活动「唐人街影话」(2.5)
+奠基石	3140	15	2	dialog_step	
+爱兹拉	3074	14	2	dialog_step	
+刻雷乌斯	523701	14	2	dialog_step	刻雷乌斯（Creius）—— 有独立 NPC 词条
+梅蕾尔	531701	14	2	dialog_step	梅蕾尔 —— 玛蒂尔达在第一防线学校的同学，毕业生，被「暴雨」回溯而死
+亚肖	649202	12	1	dialog_step	
+阿夫西维	3078	11	3	chapter_map_element_dialog	
+北方哨歌	3077	11	1	chapter_map_element_dialog	
+星之眼	3034	11	2	dialog_step	
+蓝图	650202	11	2	dialog_step	
+和平乌鲁	3076	10	2	dialog_step	
+阿尼姆斯	524001	10	1	dialog_step	阿尼姆斯（Animus）—— 重塑之手高层
+告死鸟	3132	10	1	dialog_step	
+贝丽尔	3134	10	3	hero_story_plot	
+斯普特尼克	3055	9	3	chapter_map_element_dialog	
+五色月	3038	9	2	room_character_dialog	
+哑谜	3143	9	1	dialog_step	
+玛格丽特	-	9	1	hero_story_plot	小春雀儿轶事中的具名角色，台词中直接称呼「小春雀儿」
+宽檐帽	3106	8	2	dialog_step	
+菲林士多	3111	8	2	dialog_step	
+桑托斯	517801	8	1	dialog_step	桑托斯（Santos）—— 有独立 NPC 词条
+肯纳	650102	8	1	dialog_step	肯纳（Kenna）—— 有独立 NPC 词条
+先驱者	3096	7	2	room_character_dialog	
+挖掘艺术	3064	7	2	room_character_dialog	
+数羊羔	3099	7	2	room_character_dialog	
+报刊亭老板	615301	7	1	dialog_step	
+霍利克	625701	7	1	dialog_step	哈维·霍利克 —— J 的好友，战死
+叶尔莫莱	526401	7	1	dialog_step	叶尔莫莱（Yermolai）—— 有独立 NPC 词条
+火渡船	640601	7	1	dialog_step	
+小沙丝绒	621601	6	1	dialog_step	
+汤姆	625201	6	1	dialog_step	
+玛丽安娜奶奶	518401	6	2	dialog_step	
+伊格丽卡	313201	6	1	dialog_step	
+灰调蓝	3135	6	1	dialog_step	
+无名者	3147	6	1	dialog_step	
+可燃点	3073	5	3	room_character_dialog	
+TTT	3033	5	2	room_character_dialog	
+天使娜娜	3100	5	1	room_character_dialog	
+玛丽莲	3011	5	1	room_character_dialog	
+丽莎&路易斯	3040	5	1	room_character_dialog	
+“剃刀”	510401	5	1	dialog_step	「剃刀」（Razor）——「剃刀小队」队长
+职员菲娜	508601	5	1	dialog_step	
+淑女格蕾丝	624910	5	1	dialog_step	淑女格蕾丝（Ms. Grace）—— 化名「飞蛾」，重塑之手与基金会的双面间谍
+托勒密	518001	5	1	dialog_step	托勒密（Ptolemy）—— 有独立 NPC 词条
+平	640701	5	1	dialog_step	
+喀嚓喀嚓	3049	4	2	room_character_dialog	
+鬃毛沙砾	3072	4	1	room_character_dialog	
+6	3079	4	2	room_character_dialog	
+伊索尔德	3081	4	1	room_character_dialog	
+槲寄生	3003	4	2	room_character_dialog	
+新巴别塔	3052	4	1	room_character_dialog	
+远旅	3048	4	1	room_character_dialog	
+蓝手帕	3098	4	1	room_character_dialog	
+尼克·波顿	3005	4	1	room_character_dialog	
+吵闹鬼	3046	4	1	room_character_dialog	
+未锈铠	3007	4	1	room_character_dialog	
+红弩箭	3004	4	1	room_character_dialog	
+门	3059	4	1	room_character_dialog	
+红斗篷	3026	4	1	room_character_dialog	
+狼群	3015	4	1	room_character_dialog	
+杰克	513801	4	1	dialog_step	
+伊戈尔	3092	4	1	dialog_step	
+阿利克西欧斯	3122	4	1	dialog_step	
+拉莫纳	3142	4	1	dialog_step	
+诺谛卡	3120	4	1	dialog_step	
+贝克特	-	3	1	chapter_map_element_dialog	贝克特 —— 海特街修车工，J 的死党
+杰洛	-	3	1	chapter_map_element_dialog	杰洛 —— 莱格斯手下，后与 J 结盟
+恐怖通	3061	3	1	room_character_dialog	
+马库斯	3065	3	1	room_character_dialog	
+温妮弗雷德	3051	3	1	room_character_dialog	
+无线电小姐	3027	3	2	room_character_dialog	
+皮克勒斯	3063	3	1	room_character_dialog	
+笃笃骨	3104	3	1	room_character_dialog	
+纸信圈儿	3105	3	1	room_character_dialog	
+雾行者	3018	3	1	room_character_dialog	
+弄臣	3012	3	1	room_character_dialog	
+铅玻璃	3031	3	1	room_character_dialog	
+莉拉妮	3035	3	1	room_character_dialog	
+贝蒂	3045	3	1	room_character_dialog	
+哒哒达利	3050	3	1	room_character_dialog	
+玛尔纱	3127	3	1	dialog_step	
+婴儿蓝	3016	2	1	room_character_dialog	
+坎吉拉	3071	2	1	room_character_dialog	
+露西	3086	2	1	room_character_dialog	
+塞梅尔维斯	3088	2	1	room_character_dialog	
+坦南特	3043	2	1	room_character_dialog	
+爱宠	3042	2	1	room_character_dialog	
+气球派对	3024	2	1	room_character_dialog	
+芭妮芭妮	3014	2	1	room_character_dialog	
+帕米埃	3022	2	1	room_character_dialog	
+拉拉泉	3030	2	1	room_character_dialog	
+加莱亚诺	518101	2	2	dialog_step	加莱亚诺（Galeno）—— 有独立 NPC 词条
+莱昂纳多	635101	2	1	dialog_step	莱昂纳多（Leonardo da Vinci）—— 有独立 NPC 词条
+拉·沃尔佩	636520	2	1	dialog_step	
+"剃刀"	510410	2	1	dialog_step	「剃刀」的同名条目（引号形式不同，游戏内为两条不同记录）
+小叶尼塞	3082	1	1	room_character_dialog	
+埃里克	3058	1	1	room_character_dialog	

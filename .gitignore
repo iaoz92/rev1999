@@ -1,0 +1,14 @@
+# 原始二进制与可重新生成的中间产物（体积大，不入库）
+dump/
+raw_configs/
+tools/
+
+# 早期不可信的中间产物，以及含个人凭据的临时脚本
+_archive/
+
+# 系统文件
+Thumbs.db
+desktop.ini
+.DS_Store
+__pycache__/
+*.pyc
