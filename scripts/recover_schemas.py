@@ -26,7 +26,7 @@ OUT = os.path.join("reference", "表字段名.json")
 # either the local copy or the staging directory used during extraction
 CANDIDATE_ROOTS = [
     "lua_full",
-    r"D:\rev1999_stage\lua_full",
+    os.environ.get("REV1999_LUA_FULL", r"D:\rev1999_stage\lua_full"),
     os.path.join("dump", "lua_full"),
 ]
 

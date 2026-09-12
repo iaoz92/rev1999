@@ -28,7 +28,7 @@ try:
 except Exception:
     pass
 
-RAW = r"D:\rev1999_stage\story_raw"
+RAW = os.environ.get("REV1999_STORY_RAW", r"D:\rev1999_stage\story_raw")
 CJK = re.compile(r"[\u4e00-\u9fff]")
 STORY = "story"
 LANGS = ["zh", "zh_tw", "en", "ko", "ja", "", "", ""]
