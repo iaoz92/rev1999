@@ -1,4 +1,4 @@
-# 重返未来：1999 · 剧情文本档案（国服 3.9.0）
+﻿# 重返未来：1999 · 剧情文本档案（国服 3.9.0）
 
 <div align="center">
 <picture>
@@ -155,7 +155,7 @@ rev1999/
 
 以下目录**未纳入本仓库**（体积大或含原始二进制），可从设备重新拉取：
 `bundles/`（12 GB）、`luabytes/`、`raw_configs/`、`dump/`、`tools/`、音频与 Live2D。
-音频与 Live2D 存放于工作目录之外：`<媒体输出目录>\`
+音频与 Live2D 存放于工作目录之外：`〈媒体输出目录〉\`
 
 ---
 
@@ -297,7 +297,7 @@ rev1999/
 
 ## 七、Live2D 与音频
 
-### Live2D（`<媒体输出目录>\live2d\`）
+### Live2D（`〈媒体输出目录〉\live2d\`）
 - **199 个角色目录**，含多形态变体（如 `300902_sufubi` / `300903_sufubi`）
 - `*.moc3`：模型本体（魔数校验通过）
 - `motions/*.json`：动作曲线（`MotionName` / `ParameterCurves` / `MotionLength`）
@@ -306,7 +306,7 @@ rev1999/
 抽取要点：moc3 位于 MonoBehaviour 的 `_bytes` 字段，用 `get_raw_data()` 后搜 `MOC3` 签名定位；
 Texture2D 与 AnimationClip 直接导出。
 
-### 音频（`<媒体输出目录>\audios_Android\`）
+### 音频（`〈媒体输出目录〉\audios_Android\`）
 - Wwise 格式（`.bnk` 容器 + `.wem` 音频），共 3,632 个文件 / 1.48 GB
 - **未解码**。如需可听格式，用 `vgmstream` 或 foobar2000 + vgmstream 插件转换
 - 本仓库**不收录音频**；剧情行的音频列已保留在 jsonl 中，可按需回溯到具体语音
