@@ -6,6 +6,11 @@ tools/
 # 早期不可信的中间产物，以及含个人凭据的临时脚本
 _archive/
 
+# 本地预览/校验用的临时文件（渲染校验，非交付物）
+/_preview*
+/_audit*
+/_readme-preview*
+
 # 系统文件
 Thumbs.db
 desktop.ini
