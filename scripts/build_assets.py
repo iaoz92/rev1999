@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """
 生成 README 用的 SVG 图表资产（浅色 / 深色两套），并重算 表索引.tsv。
 
@@ -427,6 +427,37 @@ def chart_timeline(th, versions):
     return svg(W, h, o, th)
 
 
+# ---------------------------------------------------------------- 社交预览卡
+
+def chart_social(th, f):
+    """社交预览卡（1280×640），供 GitHub Settings → Social preview 上传。
+    尺寸与 README 图表不同，故自带一套等比放大的字号。"""
+    Ws, Hs = 1280, 640
+    o = [rect(0, 0, Ws, 6, th["accent"])]
+    o.append(text(72, 108, "ARCHIVE / 逆流档案馆", 15, th["ink3"], MONO, ls="4"))
+    o.append(text(72, 190, "重返未来：1999　剧情文本档案", 46, th["ink"], SERIF))
+    o.append(text(72, 244, "国服 3.9.0　·　三层加密全部破解，全流程可复现", 20, th["ink2"]))
+    o.append(line(72, 316, Ws - 72, 316, th["rule"]))
+    stats = [
+        (num(f["total"]), "演出台词"),
+        (num(f["scripts"]), "剧本"),
+        (num(f["tables"]), "配置表"),
+        (num(f["speakers"]), "说话人"),
+        ("4", "语言"),
+    ]
+    cw = (Ws - 144) / len(stats)
+    for i, (v, lab) in enumerate(stats):
+        x = 72 + i * cw
+        if i:
+            o.append(line(x - 26, 356, x - 26, 448, th["rule2"]))
+        o.append(text(x, 412, v, 40, th["accent"], MONO))
+        o.append(text(x, 442, lab, 17, th["ink2"]))
+    o.append(line(72, 508, Ws - 72, 508, th["rule2"]))
+    o.append(text(72, 552, "配置表 451 万字　｜　考据文本 3.8 MB　｜　版本跨度 1.1 – 3.9",
+                  15, th["ink3"], MONO))
+    return svg(Ws, Hs, o, th)
+
+
 # ---------------------------------------------------------------- 主流程
 
 def main():
@@ -480,6 +511,12 @@ def main():
 
     with open(os.path.join(ASSETS, "facts.json"), "w", encoding="utf-8") as f:
         json.dump(facts, f, ensure_ascii=False, indent=2)
+
+    # 社交预览卡只出浅色一版（GitHub 默认浅色主题）
+    social = chart_social(THEMES["light"], facts)
+    with open(os.path.join(ASSETS, "social-preview.svg"), "w", encoding="utf-8") as f:
+        f.write(social)
+    print("  写出 assets/social-preview.svg  (%d 字节)" % len(social))
 
     print("\n===== README 可用数字 =====")
     print("台词条数        ", num(sc["total"]), "(对白 %s / 旁白 %s)" % (num(sc["spoken"]), num(sc["narration"])))
