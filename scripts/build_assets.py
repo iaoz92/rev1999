@@ -1,11 +1,14 @@
 # -*- coding: utf-8 -*-
 """
-生成 README 用的 SVG 图表资产（浅色 / 深色两套），并重算 表索引.tsv。
+生成 README 用的 SVG 图表资产（中文 / 英文 × 浅色 / 深色），并重算 表索引.tsv。
 
 设计方向：「逆流档案馆」——暖调纸感中性色 + 单一黄铜强调色，
 衬线标题 / 无衬线正文 / 等宽数字，用发丝分隔线而非卡片阴影。
 
 所有数字都从工作区的实际文件算出，不写死。
+英文版角色名取自剧情脚本自带的 speaker_en 字段（游戏官方英文名），
+没有官方英文名的角色保留中文名，不做音译。
+
 运行：python scripts/build_assets.py
 """
 
@@ -25,26 +28,14 @@ ASSETS = os.path.join(ROOT, "assets")
 
 THEMES = {
     "light": {
-        "canvas": "#FAF7F0",
-        "surface": "#F1ECE0",
-        "rule": "#DED6C5",
-        "rule2": "#EAE4D6",
-        "ink": "#191713",
-        "ink2": "#57503F",
-        "ink3": "#8A8170",
-        "accent": "#8A5A12",
-        "grid": "#E4DCCB",
+        "canvas": "#FAF7F0", "surface": "#F1ECE0", "rule": "#DED6C5",
+        "rule2": "#EAE4D6", "ink": "#191713", "ink2": "#57503F",
+        "ink3": "#8A8170", "accent": "#8A5A12", "grid": "#E4DCCB",
     },
     "dark": {
-        "canvas": "#12110E",
-        "surface": "#1B1915",
-        "rule": "#332F26",
-        "rule2": "#262219",
-        "ink": "#EDE6D8",
-        "ink2": "#A69D8B",
-        "ink3": "#6F6858",
-        "accent": "#D9A441",
-        "grid": "#2A261E",
+        "canvas": "#12110E", "surface": "#1B1915", "rule": "#332F26",
+        "rule2": "#262219", "ink": "#EDE6D8", "ink2": "#A69D8B",
+        "ink3": "#6F6858", "accent": "#D9A441", "grid": "#2A261E",
     },
 }
 
@@ -56,6 +47,77 @@ MONO = "'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace"
 SZ = {"axis": 12, "label": 13, "sub": 14, "h2": 22, "stat": 26, "h1": 30}
 
 W = 880  # 所有图统一宽度，GitHub README 正文宽度下可 1:1 呈现
+
+# ---------------------------------------------------------------- 文案
+
+# 说话人类型的中英对照（键必须与 角色总表.csv 的「说话人类型」列完全一致）
+TYPE_EN = {
+    "可玩角色": "Playable character",
+    "脚本内角色": "Script-only role",
+    "已判定": "Manually verified",
+    "具名NPC": "Named NPC",
+    "未判定": "Unidentified",
+    "编号角色": "Numeric ID only",
+    "泛称": "Generic appellation",
+}
+
+TEXT = {
+    "zh": {
+        "tag": "",
+        "hero_title": "重返未来：1999　剧情文本提取成果",
+        "hero_sub": "国服 3.9.0　·　com.shenlan.m.reverse1999　·　三层加密全部破解，全流程可复现",
+        "hero_stats": ["剧情演出台词", "剧本", "配置表", "说话人"],
+        "speakers_title": "说话人类型分布",
+        "speakers_sub": "共 1,707 个说话人；台词条数 {total} 条，其中对白 {d} / 旁白 {n}",
+        "speakers_cols": ["类型", "人数", "台词条数"],
+        "speakers_foot": "「人数」为该类型下的不同说话人个数；颜色深浅仅表示条数多寡。",
+        "chars_title": "台词量前 {n} 位",
+        "chars_sub": "条数含对白与旁白；斜纹行为「小径」旁白，不是角色",
+        "chars_cols": ["角色", "出场剧本", "台词条数"],
+        "chars_foot": "统计口径：story/剧情脚本.jsonl，按 speaker 字段聚合；同一角色的不同形态会合并到同名条目。",
+        "langs_title": "多语言覆盖",
+        "langs_sub": "分母为 {total} 条演出台词；已剔除内容与中文相同的回退槽位",
+        "langs_cols": ["语言", "占全部台词的百分比", "条数"],
+        "langs_foot": "国服客户端内含日文正文，条数超过英文——这是本次提取与既有资料的主要出入。",
+        "lang_names": ["简体中文", "日文", "英文", "韩文", "繁体中文"],
+        "time_title": "版本轴",
+        "time_sub": "按脚本标题中的【X.Y】归类，覆盖 1.1 – {last} 共 {nv} 个版本 / {ns} 个剧本",
+        "time_foot": "纵轴为剧本个数；阴影带用于区分大版本。",
+        "social_title": "重返未来：1999　剧情文本档案",
+        "social_sub": "国服 3.9.0　·　三层加密全部破解，全流程可复现",
+        "social_stats": ["演出台词", "剧本", "配置表", "说话人", "语言"],
+        "social_foot": "配置表 451 万字　｜　考据文本 3.8 MB　｜　版本跨度 1.1 – 3.9",
+    },
+    "en": {
+        "tag": "-en",
+        "hero_title": "Reverse: 1999　Extracted Story Text",
+        "hero_sub": "Chinese client 3.9.0 · three encryption layers cracked · reproducible",
+        "hero_stats": ["Story lines", "Scripts", "Config tables", "Speakers"],
+        "speakers_title": "Speakers by type",
+        "speakers_sub": "1,707 speakers · {total} lines · {d} dialogue / {n} narration",
+        "speakers_cols": ["Type", "Speakers", "Lines"],
+        "speakers_foot": "\u201cSpeakers\u201d counts distinct speakers per type; shade encodes line count.",
+        "chars_title": "Top {n} by line count",
+        "chars_sub": "Hatched row is the \u201cPath\u201d narrator, not a character",
+        "chars_cols": ["Character", "Scripts", "Lines"],
+        "chars_foot": "Source: story/剧情脚本.jsonl, by speaker field; alternate forms merged.",
+        "langs_title": "Language coverage",
+        "langs_sub": "Out of {total} story lines; Chinese-filled fallback slots excluded",
+        "langs_cols": ["Language", "Share of all lines", "Lines"],
+        "langs_foot": "The Chinese client ships more Japanese text than English.",
+        "lang_names": ["Simplified Chinese", "Japanese", "English", "Korean", "Traditional Chinese"],
+        "time_title": "Release timeline",
+        "time_sub": "Grouped by the 【X.Y】 tag in script titles · 1.1 to {last} · {ns} scripts",
+        "time_foot": "Y axis is the number of scripts; shaded bands separate major versions.",
+        "social_title": "Reverse: 1999　Story Text Archive",
+        "social_sub": "Chinese client 3.9.0 · three encryption layers cracked · reproducible",
+        "social_stats": ["Story lines", "Scripts", "Config tables", "Speakers", "Languages"],
+        "social_foot": "4.51M CJK chars in config tables ｜ 3.8 MB of lore text ｜ versions 1.1 – 3.9",
+    },
+}
+
+# 标签列宽度：中文短、英文长，各用一套，避免英文标签顶到左边缘
+NAME_X = {"zh": 146, "en": 180}
 
 
 # ---------------------------------------------------------------- 基础工具
@@ -155,7 +217,7 @@ def load_characters():
 
 
 def scan_scripts():
-    """扫一遍剧情脚本 jsonl，统计条数 / 语言覆盖 / 版本分布 / 剧本数。"""
+    """扫剧情脚本 jsonl：条数 / 语言覆盖 / 版本分布 / 剧本数 / 官方英文角色名。"""
     cjk = re.compile("[" + chr(0x4E00) + "-" + chr(0x9FFF) + "]")
     kana = re.compile("[" + chr(0x3040) + "-" + chr(0x30FF) + "]")
     hangul = re.compile("[" + chr(0xAC00) + "-" + chr(0xD7AF) + "]")
@@ -164,6 +226,7 @@ def scan_scripts():
     p = os.path.join(ROOT, "story", "剧情脚本.jsonl")
     total = spoken = narration = 0
     scripts = {}
+    en_names = {}
     langs = {"en": 0, "ja": 0, "ko": 0, "zh_tw": 0, "zh": 0}
     with open(p, encoding="utf-8") as f:
         for line in f:
@@ -176,6 +239,10 @@ def scan_scripts():
             else:
                 spoken += 1
             scripts.setdefault(d["script"], d.get("title") or "")
+            sp = (d.get("speaker") or "").strip()
+            en = (d.get("speaker_en") or "").strip()
+            if sp and en:
+                en_names.setdefault(sp, en)
             zh = (d.get("zh") or "").strip()
             if zh:
                 langs["zh"] += 1
@@ -195,16 +262,14 @@ def scan_scripts():
                 langs["zh_tw"] += 1
 
     versions = {}
-    main_ch = 0
     for sc, title in scripts.items():
         m = re.match(r"^【([0-9]+\.[0-9]+)】", title)
         if m:
             versions[m.group(1)] = versions.get(m.group(1), 0) + 1
-        elif re.match(r"^(序章|第[0-9一二三四五六七八九十]+章)", title):
-            main_ch += 1
     order = sorted(versions, key=lambda v: [int(x) for x in v.split(".")])
     return dict(total=total, spoken=spoken, narration=narration, scripts=len(scripts),
-                langs=langs, versions=[(v, versions[v]) for v in order], main_ch=main_ch)
+                langs=langs, versions=[(v, versions[v]) for v in order],
+                en_names=en_names)
 
 
 def scan_tables():
@@ -250,23 +315,16 @@ def dir_size(path):
 
 # ---------------------------------------------------------------- 图表
 
-def chart_hero(th, f):
+def chart_hero(th, t, f):
     h = 286
     o = [rect(0, 0, W, 3, th["accent"])]
     o.append(eyebrow(40, 54, "ARCHIVE / 逆流档案馆", th["ink3"]))
-    o.append(text(40, 104, "重返未来：1999　剧情文本提取成果", SZ["h1"], th["ink"], SERIF))
-    o.append(text(40, 134,
-                  "国服 3.9.0　·　com.shenlan.m.reverse1999　·　三层加密全部破解，全流程可复现",
-                  SZ["sub"], th["ink2"]))
+    o.append(text(40, 104, t["hero_title"], SZ["h1"], th["ink"], SERIF))
+    o.append(text(40, 134, t["hero_sub"], SZ["sub"], th["ink2"]))
     o.append(line(40, 168, W - 40, 168, th["rule"]))
-    stats = [
-        (num(f["total"]), "剧情演出台词"),
-        (num(f["scripts"]), "剧本"),
-        (num(f["tables"]), "配置表"),
-        (num(f["speakers"]), "说话人"),
-    ]
-    cw = (W - 80) / len(stats)
-    for i, (v, lab) in enumerate(stats):
+    vals = [num(f["total"]), num(f["scripts"]), num(f["tables"]), num(f["speakers"])]
+    cw = (W - 80) / len(vals)
+    for i, (v, lab) in enumerate(zip(vals, t["hero_stats"])):
         x = 40 + i * cw
         if i:
             o.append(line(x - 18, 190, x - 18, 254, th["rule2"]))
@@ -275,47 +333,51 @@ def chart_hero(th, f):
     return svg(W, h, o, th)
 
 
-def chart_speakers(th, types):
-    o, y = page_head("说话人类型分布",
-                     "共 1,707 个说话人；台词条数 %s 条，其中对白 %s / 旁白 %s"
-                     % (num(68299 + 74570), num(68299), num(74570)))
+def chart_speakers(th, t, types, lang, f):
+    o, y = page_head(t["speakers_title"],
+                     t["speakers_sub"].format(total=num(f["total"]), d=num(f["spoken"]),
+                                              n=num(f["narration"])))
     themeify(o, th)
+    nx = NAME_X[lang]
+    bx = nx + 12
+    bmax = 628 - bx
     top = y + 6
     rows_top = top + 40
     rows_end = rows_top + (len(types) - 1) * 30 + 12
     rule_y = rows_end + 14
     h = rule_y + 38
-    o.append(text(146, top, "类型", SZ["axis"], th["ink3"], MONO, "end", ls="1"))
-    o.append(text(708, top, "人数", SZ["axis"], th["ink3"], MONO, "end", ls="1"))
-    o.append(text(866, top, "台词条数", SZ["axis"], th["ink3"], MONO, "end", ls="1"))
+    o.append(text(nx, top, t["speakers_cols"][0], SZ["axis"], th["ink3"], MONO, "end", ls="1"))
+    o.append(text(708, top, t["speakers_cols"][1], SZ["axis"], th["ink3"], MONO, "end", ls="1"))
+    o.append(text(866, top, t["speakers_cols"][2], SZ["axis"], th["ink3"], MONO, "end", ls="1"))
     o.append(line(40, top + 10, W - 40, top + 10, th["rule2"]))
     mx = max(c["lines"] for c in types)
     for i, c in enumerate(types):
         yy = rows_top + i * 30
-        o.append(text(146, yy, c["type"], SZ["label"], th["ink"], SANS, "end"))
-        bw = max(2, round(c["lines"] / mx * 470))
-        o.append(rect(158, yy - 11, bw, 15, mix(th["accent"], th["canvas"], i * 0.10), rx=1))
+        o.append(text(nx, yy, c["label"], SZ["label"], th["ink"], SANS, "end"))
+        bw = max(2, round(c["lines"] / mx * bmax))
+        o.append(rect(bx, yy - 11, bw, 15, mix(th["accent"], th["canvas"], i * 0.10), rx=1))
         o.append(text(708, yy, num(c["people"]), SZ["label"], th["ink2"], MONO, "end"))
         o.append(text(866, yy, num(c["lines"]), SZ["label"], th["ink"], MONO, "end"))
     o.append(line(40, rule_y, W - 40, rule_y, th["rule2"]))
-    o.append(text(40, h - 14, "「人数」为该类型下的不同说话人个数；颜色深浅仅表示条数多寡。",
-                  SZ["axis"], th["ink3"]))
+    o.append(text(40, h - 14, t["speakers_foot"], SZ["axis"], th["ink3"]))
     return svg(W, h, o, th)
 
 
-def chart_characters(th, chars):
+def chart_characters(th, t, chars, lang):
     n = len(chars)
-    o, y = page_head("台词量前 %d 位" % n,
-                     "条数含对白与旁白；斜纹行为「小径」旁白，不是角色")
+    o, y = page_head(t["chars_title"].format(n=n), t["chars_sub"])
     themeify(o, th)
+    nx = NAME_X[lang]
+    bx = nx + 12
+    bmax = 628 - bx
     top = y + 6
     rows_top = top + 30
     rows_end = rows_top + (n - 1) * 22 + 12
     rule_y = rows_end + 14
     h = rule_y + 38
-    o.append(text(146, top, "角色", SZ["axis"], th["ink3"], MONO, "end", ls="1"))
-    o.append(text(708, top, "出场剧本", SZ["axis"], th["ink3"], MONO, "end", ls="1"))
-    o.append(text(866, top, "台词条数", SZ["axis"], th["ink3"], MONO, "end", ls="1"))
+    o.append(text(nx, top, t["chars_cols"][0], SZ["axis"], th["ink3"], MONO, "end", ls="1"))
+    o.append(text(708, top, t["chars_cols"][1], SZ["axis"], th["ink3"], MONO, "end", ls="1"))
+    o.append(text(866, top, t["chars_cols"][2], SZ["axis"], th["ink3"], MONO, "end", ls="1"))
     o.append(line(40, top + 10, W - 40, top + 10, th["rule2"]))
     mx = max(c["lines"] for c in chars)
     o.append('<defs><pattern id="hx" width="7" height="7" patternUnits="userSpaceOnUse" '
@@ -325,70 +387,59 @@ def chart_characters(th, chars):
              + "</pattern></defs>")
     for i, c in enumerate(chars):
         yy = rows_top + i * 22
-        namerow = c["name"] == "？？？"
-        o.append(text(146, yy, c["name"], SZ["label"], th["ink3"] if namerow else th["ink"],
-                      SANS, "end"))
-        bw = max(2, round(c["lines"] / mx * 470))
-        fill = "url(#hx)" if namerow else mix(th["accent"], th["canvas"], min(i, 6) * 0.055)
-        o.append(rect(158, yy - 10, bw, 14, fill, rx=1))
+        hatched = c["narration_row"]
+        o.append(text(nx, yy, c["label"], SZ["label"],
+                      th["ink3"] if hatched else th["ink"], SANS, "end"))
+        bw = max(2, round(c["lines"] / mx * bmax))
+        fill = "url(#hx)" if hatched else mix(th["accent"], th["canvas"], min(i, 6) * 0.055)
+        o.append(rect(bx, yy - 10, bw, 14, fill, rx=1))
         o.append(text(708, yy, num(c["scripts"]), SZ["label"], th["ink2"], MONO, "end"))
         o.append(text(866, yy, num(c["lines"]), SZ["label"], th["ink"], MONO, "end"))
     o.append(line(40, rule_y, W - 40, rule_y, th["rule2"]))
-    o.append(text(40, h - 14,
-                  "统计口径：story/剧情脚本.jsonl，按 speaker 字段聚合；"
-                  "同一角色的不同形态会合并到同名条目。",
-                  SZ["axis"], th["ink3"]))
+    o.append(text(40, h - 14, t["chars_foot"], SZ["axis"], th["ink3"]))
     return svg(W, h, o, th)
 
 
-def chart_langs(th, langs, total):
-    items = [
-        ("简体中文", langs["zh"], "zh"),
-        ("日文", langs["ja"], "other"),
-        ("英文", langs["en"], "other"),
-        ("韩文", langs["ko"], "other"),
-        ("繁体中文", langs["zh_tw"], "other"),
-    ]
-    h = 336
-    o, y = page_head("多语言覆盖",
-                     "分母为 %s 条演出台词；已剔除内容与中文相同的回退槽位" % num(total))
+def chart_langs(th, t, langs, total, lang):
+    items = list(zip(t["lang_names"], [langs["zh"], langs["ja"], langs["en"],
+                                       langs["ko"], langs["zh_tw"]]))
+    o, y = page_head(t["langs_title"], t["langs_sub"].format(total=num(total)))
     themeify(o, th)
-    x0, x1 = 158, 790
+    nx = NAME_X[lang]
+    x0, x1 = nx + 12, 790
     span = x1 - x0
     top = y + 6
     rows_top = top + 44
     gy = rows_top + (len(items) - 1) * 30 + 26
     h = gy + 42
-    o.append(text(146, top, "语言", SZ["axis"], th["ink3"], MONO, "end", ls="1"))
-    o.append(text(x0, top, "占全部台词的百分比", SZ["axis"], th["ink3"], MONO, ls="1"))
-    o.append(text(866, top, "条数", SZ["axis"], th["ink3"], MONO, "end", ls="1"))
+    o.append(text(nx, top, t["langs_cols"][0], SZ["axis"], th["ink3"], MONO, "end", ls="1"))
+    o.append(text(x0, top, t["langs_cols"][1], SZ["axis"], th["ink3"], MONO, ls="1"))
+    o.append(text(866, top, t["langs_cols"][2], SZ["axis"], th["ink3"], MONO, "end", ls="1"))
     o.append(line(40, top + 10, W - 40, top + 10, th["rule2"]))
     for pct in (0, 25, 50, 75, 100):
         gx = x0 + span * pct / 100.0
         o.append(line(gx, top + 22, gx, gy - 18, th["grid"]))
         o.append(text(gx, gy, "%d%%" % pct, SZ["axis"], th["ink3"], MONO, "middle"))
-    for i, (lab, v, kind) in enumerate(items):
+    for i, (lab, v) in enumerate(items):
         yy = rows_top + i * 30
-        o.append(text(146, yy, lab, SZ["label"], th["ink"], SANS, "end"))
+        o.append(text(nx, yy, lab, SZ["label"], th["ink"], SANS, "end"))
         pct = 100.0 * v / total
         bw = max(2, round(span * v / total))
-        o.append(rect(x0, yy - 11, bw, 15, th["accent"] if kind == "zh" else th["ink3"], rx=1))
+        o.append(rect(x0, yy - 11, bw, 15, th["accent"] if i == 0 else th["ink3"], rx=1))
         o.append(text(866, yy, num(v), SZ["label"], th["ink"], MONO, "end"))
         plabel = "%.2f%%" % pct if pct < 10 else "%.1f%%" % pct
         if bw > 60:
             o.append(text(x0 + bw - 8, yy, plabel, SZ["axis"], th["canvas"], MONO, "end"))
         else:
             o.append(text(x0 + bw + 8, yy, plabel, SZ["axis"], th["ink2"], MONO))
-    o.append(text(40, h - 14,
-                  "国服客户端内含日文正文，条数超过英文——这是本次提取与既有资料的主要出入。",
-                  SZ["axis"], th["ink3"]))
+    o.append(text(40, h - 14, t["langs_foot"], SZ["axis"], th["ink3"]))
     return svg(W, h, o, th)
 
 
-def chart_timeline(th, versions):
-    o, y = page_head("版本轴",
-                     "按脚本标题中的【X.Y】归类，覆盖 1.1 – %s 共 %d 个版本 / %s 个剧本"
-                     % (versions[-1][0], len(versions), num(sum(v for _, v in versions))))
+def chart_timeline(th, t, versions):
+    o, y = page_head(t["time_title"],
+                     t["time_sub"].format(last=versions[-1][0], nv=len(versions),
+                                          ns=num(sum(v for _, v in versions))))
     themeify(o, th)
     x0, x1 = 62, W - 32
     top_y, base_y = 186, 336
@@ -423,38 +474,28 @@ def chart_timeline(th, versions):
     px = x0 + versions.index(peak) * step + step / 2
     o.append(text(px, base_y - round(peak[1] / mx * (base_y - top_y)) - 10,
                   "%d" % peak[1], SZ["axis"], th["accent"], MONO, "middle", weight="700"))
-    o.append(text(40, h - 14, "纵轴为剧本个数；阴影带用于区分大版本。", SZ["axis"], th["ink3"]))
+    o.append(text(40, h - 14, t["time_foot"], SZ["axis"], th["ink3"]))
     return svg(W, h, o, th)
 
 
-# ---------------------------------------------------------------- 社交预览卡
-
-def chart_social(th, f):
-    """社交预览卡（1280×640），供 GitHub Settings → Social preview 上传。
-    尺寸与 README 图表不同，故自带一套等比放大的字号。"""
+def chart_social(th, t, f):
+    """社交预览卡（1280×640），供 GitHub Settings → Social preview 上传。"""
     Ws, Hs = 1280, 640
     o = [rect(0, 0, Ws, 6, th["accent"])]
     o.append(text(72, 108, "ARCHIVE / 逆流档案馆", 15, th["ink3"], MONO, ls="4"))
-    o.append(text(72, 190, "重返未来：1999　剧情文本档案", 46, th["ink"], SERIF))
-    o.append(text(72, 244, "国服 3.9.0　·　三层加密全部破解，全流程可复现", 20, th["ink2"]))
+    o.append(text(72, 190, t["social_title"], 46, th["ink"], SERIF))
+    o.append(text(72, 244, t["social_sub"], 20, th["ink2"]))
     o.append(line(72, 316, Ws - 72, 316, th["rule"]))
-    stats = [
-        (num(f["total"]), "演出台词"),
-        (num(f["scripts"]), "剧本"),
-        (num(f["tables"]), "配置表"),
-        (num(f["speakers"]), "说话人"),
-        ("4", "语言"),
-    ]
-    cw = (Ws - 144) / len(stats)
-    for i, (v, lab) in enumerate(stats):
+    vals = [num(f["total"]), num(f["scripts"]), num(f["tables"]), num(f["speakers"]), "4"]
+    cw = (Ws - 144) / len(vals)
+    for i, (v, lab) in enumerate(zip(vals, t["social_stats"])):
         x = 72 + i * cw
         if i:
             o.append(line(x - 26, 356, x - 26, 448, th["rule2"]))
         o.append(text(x, 412, v, 40, th["accent"], MONO))
         o.append(text(x, 442, lab, 17, th["ink2"]))
     o.append(line(72, 508, Ws - 72, 508, th["rule2"]))
-    o.append(text(72, 552, "配置表 451 万字　｜　考据文本 3.8 MB　｜　版本跨度 1.1 – 3.9",
-                  15, th["ink3"], MONO))
+    o.append(text(72, 552, t["social_foot"], 15, th["ink3"], MONO))
     return svg(Ws, Hs, o, th)
 
 
@@ -469,54 +510,65 @@ def main():
     tb = scan_tables()
     chars = load_characters()
 
-    types = {}
+    agg = {}
     for r in chars:
-        t = r["说话人类型"]
-        e = types.setdefault(t, {"type": t, "people": 0, "lines": 0})
+        k = r["说话人类型"]
+        e = agg.setdefault(k, {"key": k, "people": 0, "lines": 0})
         e["people"] += 1
         e["lines"] += r["总台词数"]
-    types = sorted(types.values(), key=lambda x: -x["lines"])
+    types = sorted(agg.values(), key=lambda x: -x["lines"])
 
     top_chars = sorted(chars, key=lambda r: -r["总台词数"])[:18]
-    top_list = [dict(name=r["角色"], lines=r["总台词数"], scripts=r["出场脚本数"])
-                for r in top_chars]
+    missing_en = [r["角色"] for r in top_chars
+                  if r["角色"] not in sc["en_names"] and r["角色"] != "？？？"]
+    # 中英文名都留着，出图时按语言取；？？？ 在英文侧用游戏自带的 "???"
+    top_list = [dict(
+        name=r["角色"],
+        name_en=sc["en_names"].get(r["角色"], r["角色"]),
+        lines=r["总台词数"], scripts=r["出场脚本数"],
+        narration_row=(r["角色"] == "？？？")) for r in top_chars]
 
     facts = dict(
         total=sc["total"], spoken=sc["spoken"], narration=sc["narration"],
         scripts=sc["scripts"], langs=sc["langs"], versions=sc["versions"],
         tables=tb["tables"], table_rows=tb["rows"], table_cjk=tb["cjk"],
         uniq_strings=tb["uniq_strings"], uniq_cjk=tb["uniq_cjk"],
-        speakers=len(chars), speaker_types=types, top_chars=top_list,
+        speakers=len(chars),
         lore_bytes=dir_size(os.path.join(ROOT, "考据")),
         lore_files=len([f for f in glob.glob(os.path.join(ROOT, "考据", "*"))
                         if os.path.isfile(f)]),
     )
 
-    builders = {
-        "hero": lambda th: chart_hero(th, facts),
-        "chart-speakers": lambda th: chart_speakers(th, types),
-        "chart-characters": lambda th: chart_characters(th, top_list),
-        "chart-langs": lambda th: chart_langs(th, sc["langs"], sc["total"]),
-        "chart-timeline": lambda th: chart_timeline(th, sc["versions"]),
-    }
-    for name, fn in builders.items():
-        for theme in ("light", "dark"):
-            th = THEMES[theme]
-            out = fn(th)
-            suffix = "" if theme == "light" else "-dark"
-            with open(os.path.join(ASSETS, "%s%s.svg" % (name, suffix)), "w",
-                      encoding="utf-8") as f:
-                f.write(out)
-            print("  写出 assets/%s%s.svg  (%d 字节)" % (name, suffix, len(out)))
+    for lang in ("zh", "en"):
+        t = TEXT[lang]
+        tag = t["tag"]
+        th_types = [dict(e, label=(TYPE_EN[e["key"]] if lang == "en" else e["key"]))
+                    for e in types]
+        th_chars = [dict(c, label=(c["name_en"] if lang == "en" else c["name"]))
+                    for c in top_list]
+        builders = {
+            "hero": lambda th: chart_hero(th, t, facts),
+            "chart-speakers": lambda th: chart_speakers(th, t, th_types, lang, facts),
+            "chart-characters": lambda th: chart_characters(th, t, th_chars, lang),
+            "chart-langs": lambda th: chart_langs(th, t, sc["langs"], sc["total"], lang),
+            "chart-timeline": lambda th: chart_timeline(th, t, sc["versions"]),
+        }
+        for name, fn in builders.items():
+            for theme in ("light", "dark"):
+                out = fn(THEMES[theme])
+                suffix = ("" if theme == "light" else "-dark")
+                path = "%s%s%s.svg" % (name, tag, suffix)
+                with open(os.path.join(ASSETS, path), "w", encoding="utf-8") as f:
+                    f.write(out)
+                print("  写出 assets/%-32s %6d 字节" % (path, len(out)))
+        social = chart_social(THEMES["light"], t, facts)
+        spath = "social-preview%s.svg" % tag
+        with open(os.path.join(ASSETS, spath), "w", encoding="utf-8") as f:
+            f.write(social)
+        print("  写出 assets/%-32s %6d 字节" % (spath, len(social)))
 
     with open(os.path.join(ASSETS, "facts.json"), "w", encoding="utf-8") as f:
         json.dump(facts, f, ensure_ascii=False, indent=2)
-
-    # 社交预览卡只出浅色一版（GitHub 默认浅色主题）
-    social = chart_social(THEMES["light"], facts)
-    with open(os.path.join(ASSETS, "social-preview.svg"), "w", encoding="utf-8") as f:
-        f.write(social)
-    print("  写出 assets/social-preview.svg  (%d 字节)" % len(social))
 
     print("\n===== README 可用数字 =====")
     print("台词条数        ", num(sc["total"]), "(对白 %s / 旁白 %s)" % (num(sc["spoken"]), num(sc["narration"])))
@@ -526,7 +578,11 @@ def main():
     print("说话人          ", num(len(chars)))
     print("语言            ", sc["langs"])
     print("版本            ", len(sc["versions"]), "个：", sc["versions"][0][0], "→", sc["versions"][-1][0])
-    print("考据            ", facts["lore_files"], "份 /", round(facts["lore_bytes"] / 1048576, 2), "MB")
+    print("官方英文名覆盖   ", len(sc["en_names"]), "个说话人")
+    if missing_en:
+        print("⚠ 前 18 位里没有官方英文名、保留中文名的：", "、".join(missing_en))
+    else:
+        print("前 18 位全部有官方英文名")
 
 
 if __name__ == "__main__":

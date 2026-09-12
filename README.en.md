@@ -1,0 +1,362 @@
+<p align="center">
+  <a href="README.md">简体中文</a> · <b>English</b>
+</p>
+
+# Reverse: 1999 · Story Text Archive (Chinese Client 3.9.0)
+
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-en-dark.svg">
+  <img alt="Reverse: 1999 story text extraction results — 142,869 performance lines / 2,266 scripts / 1,885 config tables / 1,707 speakers" src="assets/hero-en.svg" width="880">
+</picture>
+
+<br>
+
+<img alt="Version 3.9.0" src="https://img.shields.io/badge/GAME-3.9.0-D9A441?style=flat-square&labelColor=191713">
+<img alt="142,869 performance lines" src="https://img.shields.io/badge/LINES-142%2C869-D9A441?style=flat-square&labelColor=191713">
+<img alt="2,266 scripts" src="https://img.shields.io/badge/SCRIPTS-2%2C266-D9A441?style=flat-square&labelColor=191713">
+<img alt="1,885 config tables" src="https://img.shields.io/badge/TABLES-1%2C885-D9A441?style=flat-square&labelColor=191713">
+<img alt="All 3 encryption chains cracked" src="https://img.shields.io/badge/ENCRYPTION-3%2F3%20CRACKED-D9A441?style=flat-square&labelColor=191713">
+</div>
+
+Pulled straight off an Android device over `adb`, from the app's private resource directory, with all three encryption layers cracked locally and every step reproducible from scripts. There is exactly one goal: **get the story text out complete, so it can be used to map storylines and character relationships**.
+
+- Package name: `com.shenlan.m.reverse1999` (Chinese client)
+- Version: 3.9.0 (versionCode 160)
+- Extraction date: 2026-09-11
+
+> **For personal research and story analysis only.** The game is copyright Bluepoch Co., Ltd., and this repository contains no original game asset files.
+
+---
+
+## 1. Data at a glance
+
+| Category | Content | Count |
+|---|---|---|
+| **Story** | Performance script lines (**the part that is not in the config tables**) | **142,869** |
+| | ├ Dialogue / narration | 68,299 / 74,570 |
+| | └ Scripts | 2,266 |
+| | Dialogue records on the config-table side | 19,187 |
+| **Multilingual** | Japanese / English / Korean / Traditional Chinese | 8,848 / 6,208 / 3,738 / 3,563 |
+| **Config tables** | Tables / rows / Chinese characters | 1,885 / 442,756 rows / approx. 451 万 characters |
+| **Characters** | Speakers (after deduplication) | 1,707 |
+| | of which playable characters | 123 |
+| **Lore** | Character profiles / world documents / voice lines, etc. | 9 files / 3.8 MB |
+| **Version span** | Versions that the script titles can be classified into | 1.1 – 3.9, 28 in total |
+
+The counting conventions live in `scripts/build_assets.py`; run it once and the numbers are recomputed. See "Reproduction steps" at the end.
+
+---
+
+## 2. Charts
+
+### Speaker composition
+
+Sorted by line count. The game's own character table covers only some of them; the rest are NPCs who appear once in the story, plus generic appellations.
+
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/chart-speakers-en-dark.svg">
+  <img alt="Speaker type distribution" src="assets/chart-speakers-en.svg" width="880">
+</picture>
+</div>
+
+### Top 18 by line count
+
+The hatched row is "the Path" narration — **it is not a character**, it is the game's narrative-layer voice. See section 5.
+
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/chart-characters-en-dark.svg">
+  <img alt="Top 18 characters by line count" src="assets/chart-characters-en.svg" width="880">
+</picture>
+</div>
+
+### Multilingual coverage
+
+**This is the main discrepancy between this extraction and previously published material**: in the Chinese client, Japanese story-text lines **outnumber English ones**, rather than there being "only a handful of English lines". Fallback slots whose content is identical to the Chinese were excluded from these counts.
+
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/chart-langs-en-dark.svg">
+  <img alt="Multilingual coverage" src="assets/chart-langs-en.svg" width="880">
+</picture>
+</div>
+
+### Version timeline
+
+Grouped by the 【X.Y】 tag in the script titles, which shows the pace at which content grew from version to version.
+
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/chart-timeline-en-dark.svg">
+  <img alt="Version timeline" src="assets/chart-timeline-en.svg" width="880">
+</picture>
+</div>
+
+---
+
+## 3. File map
+
+```
+rev1999/
+├─ README.md                      Simplified Chinese (default)
+├─ README.en.md                   this file
+├─ 解密原理与密钥来源.md          ★ full offsets of all three encryption chains + exactly where the keys sit in the game files
+├─ 角色时间线.csv                 ★ one row = one character's appearance in one script (with classification and chronological order)
+├─ 角色总表.csv                   ★ one row = one character (line count, script count, main story / event split)
+├─ 角色台词统计.md                line and scene counts per character
+├─ 剧情与人物关系.md              main story outline + character relationship summary
+├─ IDENTITY_NOTES.md              speakers and identities: verified conclusions / open questions
+├─ 本地素材盘点.md                what other game files are available for lore research
+├─ 表索引.tsv                     1885 tables: rows / columns / Chinese characters / serialized size
+│
+├─ assets/                        SVG charts (zh / en x light / dark)
+│   └─ social-preview.png         social preview card 1280×640 (cannot be uploaded from a private repo; usable once public)
+├─ 考据/                          text outside the story corpus (about 3.8 MB)
+│   ├─ 角色档案.txt               1,462 character profiles in "collection card" form
+│   ├─ 角色语音台词.txt           7,054 lines, grouped by 136 characters
+│   ├─ 世界文献.txt               320 newspaper / advertisement / notice / letter entries
+│   ├─ 活动散文与事件梗概.txt     747 entries
+│   ├─ 签到词条.txt               1,279 pieces of worldbuilding trivia
+│   ├─ 道具志.txt                 782 items with their uses and flavor text
+│   ├─ 游戏内信件.txt             365 letters
+│   ├─ 时装描述.txt               317 outfits
+│   └─ 肉鸽造物志.txt             601 creation descriptions
+│
+├─ story/                         the story text itself
+│   ├─ 剧情脚本全文.txt           ★ the complete performance scripts (2,266 scripts / 142,869 lines)
+│   ├─ 剧情脚本.jsonl             structured scripts: speaker + Chinese / Traditional Chinese / English / Korean / Japanese + voice ID
+│   ├─ 日文剧情脚本.jsonl         8,848 lines that carry Japanese
+│   ├─ 英文剧情脚本.jsonl         6,208 lines that carry English
+│   ├─ 韩文剧情脚本.jsonl         3,738 lines that carry Korean
+│   ├─ 繁体中文剧情脚本.jsonl     3,563 lines that carry Traditional Chinese
+│   ├─ 剧情全文.txt               readable scripts on the config-table side (grouped by scene, with choice branches)
+│   ├─ 对话数据.jsonl             structured dialogue on the config-table side
+│   ├─ 分角色台词.txt             every line of each character, in story order
+│   └─ 英文文本.jsonl             English text embedded in the config tables
+│
+├─ reference/                     reference data
+│   ├─ 角色名录.tsv               character id → Chinese name
+│   ├─ 说话人对应表.tsv           ★ type / ID / evidence / scenes for every speaker
+│   ├─ 说话人判定.tsv             36 manually verified reclassifications, with sources
+│   ├─ 小径旁白考证.md            the complete lore write-up on the "？？？" narration of "the Path"
+│   ├─ 角色出场统计.tsv / 角色台词统计.tsv / 人物关系共现.tsv
+│   ├─ 剧集列表.tsv / 剧集标题多语言.tsv / 章节中英对照.tsv
+│   ├─ 小径文档.jsonl / 小径对话.tsv / 小径地图碎片.tsv / 小径元素说明.tsv
+│   ├─ 表字段名.json              real column names of 1,891 tables (recovered from the Lua config modules)
+│   └─ 英文文本来源表.tsv         which tables the English text comes from
+│
+├─ review/                        ★ awaiting manual review (only 4 rows genuinely need filling in)
+│   ├─ 待判定_回填表.tsv          ★ 4 rows
+│   ├─ 待判定_场景脚本.txt        the complete scripts of 99 scenes, in playback order, uncut and not rearranged
+│   ├─ 待判定_逐行清单.tsv        1,492-row line-by-line table (including in-game voice characters)
+│   └─ 说话人解析依据.tsv         the outcome and the evidence for each placeholder
+│
+├─ scripts/                       reproducible scripts
+└─ tables/                        1885 tables, standalone JSON, readable in Chinese
+```
+
+The following directories are **not included in this repository** (too large, or containing raw binaries), and can be pulled from the device again:
+`bundles/` (12 GB), `luabytes/`, `raw_configs/`, `dump/`, `tools/`, audio and Live2D.
+Audio and Live2D live outside the working directory: `〈媒体输出目录〉\`
+
+---
+
+## 4. Decryption (summary)
+
+The three chains are all different, and all three are cracked. **The complete offsets, the measured verification tables, the exact byte positions of the keys inside the game files, and an item-by-item comparison with the community implementations this repository uses as reference** are in → [`解密原理与密钥来源.md`](解密原理与密钥来源.md)
+
+| Resource | Encryption | Header to skip |
+|---|---|---|
+| `configs/datacfg_*.dat` | **AES-256-CBC** | 48-byte signature block |
+| `bundles/*.dat` | **No encryption** — junk merely stuffed into the header | 1–8 bytes (derived from the file name) |
+| `luabytes/*.dat` | custom container + **cyclic XOR keyed by tag** + gzip | 48-byte signature block |
+| `metainfo.dat` / `resinfo.dat` / `allmanifest.dat` | **No encryption, gzip only** | 0 bytes |
+
+### 1. `configs/datacfg_*.dat` — AES-256-CBC
+
+- Key `@_#*&Reverse2806` + 16 half-width spaces (32 bytes in total) / IV `!_#@2022_Skyfly)`
+- Skip the first 48 bytes; what comes out is JSON, and **the table body is a doubly escaped JSON string**, so it has to be parsed twice
+- Chinese is stored as `\uXXXX` escapes
+
+**The provenance of the keys is proven down to byte offsets**: these two strings are hard-coded in the string-literal heap of `global-metadata.dat`
+(`global-metadata.dat` itself is **not encrypted**, so plain `strings` is enough — no need to decompile `libil2cpp.so`).
+
+| Key fragment | Offset | Adjacent context |
+|---|---|---|
+| `@_#*&Reverse2806` | `0x49B6A` | immediately after the string `LuaClient.cs` |
+| `!_#@2022_Skyfly)` | `0x406CF` | among a group of HTTP header literals |
+
+The first context shows directly that this key pair belongs to the **Lua system** — which also explains why **the same key pair decrypts both `datacfg_*` and `luabytes/*`**. The metadata holds 16 characters; the spaces that pad it out to 32 bytes are added in code.
+
+### 2. `bundles/*.dat` — header junk + UnityFS
+
+- In front of the real content there are **1–8 bytes of junk**, after which comes a standard `UnityFS` header (Unity 2022.3.62f2, LZ4HC)
+- The skip length can be computed directly from the **file name**:
+
+  ```
+  key  = sum(ord(c) for c in <file name up to the first dot>)
+  key += 4 if key is odd else 2
+  skip = key % 256 % 8 + 1          # ∈ [1, 8]
+  ```
+
+- **Measured over the full set: 6,249 / 6,249 = 100% hits**, and the distribution of skip lengths across 1–8 matches `%8+1` exactly
+- ⚠️ **A practical trap**: many Unity parsing libraries do **not** raise an error on header junk — they silently return 0 objects.
+  Always assert "magic is aligned / object count > 0" in your pipeline, or bundles that do have content get misread as empty
+
+### 3. `luabytes/*.dat` — cyclic XOR + gzip
+
+```
+Skip 48 bytes
+→ loop: read varint tag_len → tag → 4-byte little-endian length → script
+→ script[i] ^= tag[i % len(tag)]      ← the key is the name segment each record carries with it, so it decrypts itself
+→ gzip decompress → LuaJIT bytecode
+```
+
+This yields **19,835 `.luao` files**. **Bonus**: the Lua config modules gave back the **real column names of 1,891 tables**
+(→ `reference/表字段名.json`), which is the basis for deciding "which column is the speaker and which column is the audio".
+
+---
+
+## 5. How speakers were identified
+
+The game has two kinds of lines where "you cannot tell who is speaking", and they are handled differently.
+
+### `{roleName}` — the game binds these itself, all resolved (1,062 lines)
+
+The `hero_story_plot_group` table stores the information for a character's personal story group, and **the field is literally named `roleName`**;
+its values are `讣告人` / `玛蒂尔达` / `百夫长` / `柏林以东` / `洋葱头` / `葛天` / `小春雀儿` / `莫莉德尔`
+(The Obituary / Matilda / Centurion / Berlin / Onion / Getian / Little Sparrow / Maureen),
+all of which match entries in the `character` table. In the decompiled Lua module `NecrologistStoryHelper` you can also see
+`string.gsub` replacing `roleName` with the name from the story group config.
+
+So `{roleName}` = **the protagonist of that character's personal story**. There is also 1 occurrence of `小{roleName}`, a
+**young-form** marker that ships with the game, appearing in a flashback passage of Matilda's story.
+
+### `？？？` — the tables really have no name, but the audio column leaks the voice ID
+
+The audio column of a story line points at a Wwise event name, and the event name carries the game's own voice character ID:
+
+| Scope | Lines | Voice character | Audio event |
+|---|---|---|---|
+| Main story | 1,340 | `guide507801` | `play_guide507801_systemvoc_*` |
+| The Three Doors | 127 | `guide507807` | `play_guide507807_mishivoc_*` |
+
+**Verified: this is the narration of "the Path" narrative layer** — the game never gives it a name, and the community calls it "the Path's narrator".
+Huiji Wiki's line-by-line transcription of the Path is likewise marked `？？？` and matches the local text line for line; after searching all 1,885 tables,
+`5078` turns up only in these two audio prefixes. **It is narration, not a character, and should not be counted towards character relationships.**
+
+See → [`reference/小径旁白考证.md`](reference/小径旁白考证.md)
+
+The naming rule was cross-checked against the `guide_step` table (`guide3023` ↔ character 3023, Sonetto);
+but that namespace is not uniform, so the relationship between the two IDs cannot be determined. **All 1,340 lines of the main story are the same voice**,
+so it only has to be decided once rather than inferred scene by scene. Who exactly it is, and which period each of the two forms corresponds to, **is not inferred**:
+that is left for manual review, and the checklist is in `review/`.
+
+---
+
+## 6. Multilingual text
+
+### Performance scripts (`story/剧情脚本.jsonl`)
+
+Measured coverage of the multilingual slots on line records is as follows. **Slots whose content is identical to the Chinese were excluded from the counts** —
+in some scripts an empty slot is filled back with the original Chinese, so counting by "non-empty" alone would inflate the numbers.
+
+| Language | Lines | Share of all lines |
+|---|---|---|
+| Simplified Chinese | 142,861 | 99.99% |
+| **Japanese** | **8,848** | **6.19%** |
+| English | 6,208 | 4.35% |
+| Korean | 3,738 | 2.62% |
+| Traditional Chinese | 3,563 | 2.49% |
+
+> **The Chinese client contains Japanese story text, and there is more of it than English.** This does not match the common claim that the Chinese client has "only a handful of English lines".
+> Note also: this table counts **performance scripts** only; English text on the config-table side is covered in the next table.
+
+### English embedded in the config tables (4,570 lines)
+
+| Table | Lines | Content | Example |
+|---|---|---|---|
+| `character_voice` | 4,360 | English for character voice lines | `I am Druvis III. It's my pleasure to meet you.` |
+| `character_shop_voice` | 27 | Shop voice lines | `Welcome! Don't worry...` |
+| `instruction_level` | 19 | Level tutorials | `Sometimes, our afflatus will be suppressed...` |
+| `actvity204_voice` | 9 | Event voice lines | `Oh, please don't forget to check on these supplies...` |
+| `story_pictxt` | 48 | **Story narration** | `Rayashki is like a sparkling gem embedded into the permafrost.` |
+| `copost_npc_text` | 6 | NPC text | `What would you like to hear today?` |
+| The other 18 tables | 101 | Titles | English names of episodes / scenes / CGs |
+
+### What has no multilingual text
+
+- **Main story and character story dialogue**: complete in Chinese; the other languages cover only the subset above
+- `language_prefab` (7,541 entries) holds only `[key, Chinese]`
+- Character profile bodies (`character_data`) have only a few English titles
+
+The Chinese client and the global client are **two separate clients**. Only `com.shenlan.m.reverse1999` is installed on the device;
+the global client `com.bluepoch.m.en.reverse1999` is not installed. **More complete English story text requires installing the global client** (about 2 GB),
+which the same set of scripts can extract.
+
+---
+
+## 7. Live2D and audio
+
+### Live2D (`〈媒体输出目录〉\live2d\`)
+- **199 character directories**, including multi-form variants (such as `300902_sufubi` / `300903_sufubi`)
+- `*.moc3`: the model itself (magic number check passes)
+- `motions/*.json`: motion curves (`MotionName` / `ParameterCurves` / `MotionLength`)
+- `*.png`: textures (mostly 2048×2048); some characters also have `*.anim` (Unity AnimationClip)
+
+Extraction notes: the moc3 sits in the `_bytes` field of a MonoBehaviour — call `get_raw_data()` and search for the `MOC3` signature to locate it;
+Texture2D and AnimationClip are exported directly.
+
+### Audio (`〈媒体输出目录〉\audios_Android\`)
+- Wwise format (`.bnk` containers + `.wem` audio), 3,632 files / 1.48 GB in total
+- **Not decoded**. For a listenable format, convert with `vgmstream`, or foobar2000 plus the vgmstream plugin
+- This repository **does not include audio**; the audio column of each story line is kept in the jsonl files, so any specific voice line can be traced back on demand
+
+---
+
+## 8. Reproduction steps
+
+```powershell
+adb devices
+adb pull /sdcard/Android/data/com.shenlan.m.reverse1999/files/ResLib/Android/configs <local>
+
+python scripts/split_tables.py           # AES decryption + table splitting (1885 tables)
+python scripts/recover_schemas.py        # recover field names from Lua
+python scripts/build_review.py           # speaker resolution + scene scripts + pending-review list + story text
+python scripts/build_stats.py            # speaker mapping table + per-character line stats + per-character lines
+python scripts/build_story_report.py     # story and character relationships
+python scripts/build_relationships.py    # relationship co-occurrence (verified speakers only)
+python scripts/build_story_scripts.py    # dig the performance scripts out of the bundles (142,869 lines)
+python scripts/build_lang_subsets.py     # per-language story subsets
+python scripts/find_english.py           # English embedded in the config tables
+python scripts/export_live2d_full.py     # Live2D (requires UnityPy)
+python scripts/build_assets.py           # chart assets for this README + recompute 表索引.tsv
+```
+
+Dependencies: `pycryptodome`, `lz4`, `UnityPy`, `Pillow`
+
+Running the first four in order is enough to produce every text artifact. `build_review.py` is the main pipeline; it rewrites
+the story text under `story/` and the checklists under `review/`.
+
+> **Column positions were checked table by table**: in an early draft, the body column of 7 tables pointed at the wrong column
+> (`tip_dialog`, `bbs_main`, `v2a4_warmup_dialog`, `activity130/131_dialog`,
+> `fairyland_puzzle_talk`, `hero_story_dispatch_talk`), and the scene column of `dialog_step`
+> was taken as the row number, so the lines of those tables were dropped wholesale and their scenes could not be grouped.
+> They have now been re-verified against the criteria "most Chinese body text, scene keys repeat", and the corpus was restored from 17,825 lines to 19,187 lines.
+
+> **Lossless table splitting re-verified**: spot-checking the three tables `character_data` / `character_voice` / `skill_effect`,
+> `tables/` matches the decrypted source **exactly on all three of row count, column count and Chinese character count**.
+
+---
+
+## 9. Notes
+
+- **Personal research and story analysis only.** Copyright belongs to Bluepoch Co., Ltd.; please do not redistribute or use commercially.
+- Speaker coverage is documented in `IDENTITY_NOTES.md`. `{roleName}` is resolved from the game's own data;
+  `？？？` **is not inferred**, and only the voice character ID the game uses is recorded.
+- **Branch lines** produced by player choices are all kept in their original positions, with no merging or deduplication — they are part of the story structure.
+- This repository contains no original game assets (`bundles/` 12 GB, `luabytes/`, `dump/`, audio);
+  those directories are excluded through `.gitignore` and can be pulled from the device again.
+- Early intermediate artifacts built on heuristic speaker assignment are **not trustworthy** and have been removed from this repository; only the reproducible scripts remain.
