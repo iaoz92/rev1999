@@ -1,4 +1,4 @@
-<p align="center">
+﻿<p align="center">
   <a href="README.md">简体中文</a> · <b>English</b>
 </p>
 
@@ -144,7 +144,7 @@ rev1999/
 │   ├─ 角色出场统计.tsv / 角色台词统计.tsv / 人物关系共现.tsv
 │   ├─ 剧集列表.tsv / 剧集标题多语言.tsv / 章节中英对照.tsv
 │   ├─ 小径文档.jsonl / 小径对话.tsv / 小径地图碎片.tsv / 小径元素说明.tsv
-│   ├─ 表字段名.json              real column names of 1,891 tables (recovered from the Lua config modules)
+│   ├─ 表字段名.json              the **set** of column names of 1,891 tables (⚠️ no ordering — see section 4)
 │   └─ 英文文本来源表.tsv         which tables the English text comes from
 │
 ├─ review/                        ★ awaiting manual review (only 4 rows genuinely need filling in)
@@ -214,8 +214,17 @@ Skip 48 bytes
 → gzip decompress → LuaJIT bytecode
 ```
 
-This yields **19,835 `.luao` files**. **Bonus**: the Lua config modules gave back the **real column names of 1,891 tables**
-(→ `reference/表字段名.json`), which is the basis for deciding "which column is the speaker and which column is the audio".
+This yields **19,835 `.luao` files**. **Bonus**: the Lua config modules gave back the **set of column names of 1,891 tables**
+(→ `reference/表字段名.json`).
+
+> ⚠️ **That file provides a *set* of column names, not their *order*.** The recovery script only scans
+> string constants in the bytecode; it never parses Lua's `fields` array, so it cannot tell which name
+> belongs to which column. Measured counter-examples: `character.nameEng` is listed 11th but the value
+> "Druvis III" is actually in column 24; `battle.noAutoFight` is listed 12th, yet that column holds
+> `''` / `'24'` / `'25|24'` — not a boolean.
+> **The speaker and audio columns were pinned by a hand-verified column-position table in
+> `scripts/build_review.py`, not by this file.**
+> Re-check with `python scripts/audit_schema_order.py` (exit code 1 means misalignment was found).
 
 ---
 
