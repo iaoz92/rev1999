@@ -16,23 +16,30 @@ Outputs
   角色台词统计.md                the readable statistics document
   story/分角色台词.txt           every line grouped by speaker, in story order
 """
+from __future__ import annotations
+
+import argparse
+import collections
 import json
 import os
 import re
 import sys
-import io
-import collections
+from pathlib import Path
+from typing import Any, Callable
 
-try:
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-except Exception:
-    pass
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+from _paths import CJK_RE as CJK, configure_utf8_stdout  # noqa: E402
 
+configure_utf8_stdout()
+
+TABLES = "tables"
 REVIEW = "review"
 STORY = "story"
 REFERENCE = "reference"
 OVERRIDES = os.path.join(REFERENCE, "说话人判定.tsv")
-CJK = re.compile(r"[\u4e00-\u9fff]")
+OUT_MD = "角色台词统计.md"
 
 # Tables whose row layout we know well enough to read a role id out of.
 ID_SOURCES = [("dialog_step", 5, 4), ("guide_step", 6, 8), ("battle_dialog", 6, 7)]
@@ -62,25 +69,27 @@ GENERIC = {
 GENERIC.discard("小春雀儿")   # that one IS a roster character
 
 
-def rows_of(name):
-    p = f"tables/{name}.json"
+def rows_of(name: str, tables_dir: str | Path | None = None) -> list[list[Any]]:
+    base = TABLES if tables_dir is None else tables_dir
+    p = os.path.join(base, f"{name}.json")
     if not os.path.exists(p):
         return []
-    d = json.load(open(p, encoding="utf-8"))
+    with open(p, encoding="utf-8") as f:
+        d = json.load(f)
     for x in d:
         if isinstance(x, list) and x and isinstance(x[0], list):
             return x
     return []
 
 
-def clean(t):
+def clean(t: Any) -> str:
     return re.sub(r"\s+", " ", t).strip() if isinstance(t, str) else ""
 
 
-def load_roster():
+def load_roster(tables_dir: str | Path | None = None) -> dict[str, int]:
     # no CJK filter: X, APPLe, TTT, J, 6 and 37 are real roster members
-    m = {}
-    for r in rows_of("character"):
+    m: dict[str, int] = {}
+    for r in rows_of("character", tables_dir):
         if len(r) > 1 and isinstance(r[0], int) and isinstance(r[1], str):
             n = clean(r[1])
             if n and n not in ("？？？", "???", "??"):
@@ -88,11 +97,13 @@ def load_roster():
     return m
 
 
-def load_id_bindings():
+def load_id_bindings(
+    tables_dir: str | Path | None = None,
+) -> dict[str, collections.Counter[str]]:
     """name -> {id: votes}  from tables that carry a role id beside the name."""
-    out = collections.defaultdict(collections.Counter)
+    out: dict[str, collections.Counter[str]] = collections.defaultdict(collections.Counter)
     for table, idcol, namecol in ID_SOURCES:
-        for r in rows_of(table):
+        for r in rows_of(table, tables_dir):
             if len(r) <= max(idcol, namecol):
                 continue
             nm, i = r[namecol], r[idcol]
@@ -103,12 +114,15 @@ def load_id_bindings():
     return out
 
 
-def load_overrides():
+def load_overrides(
+    overrides_path: str | Path | None = None,
+) -> dict[str, dict[str, str]]:
     """Hand-maintained research results: 说话人 -> 对应角色 etc."""
-    out = {}
-    if not os.path.exists(OVERRIDES):
+    path = OVERRIDES if overrides_path is None else overrides_path
+    out: dict[str, dict[str, str]] = {}
+    if not os.path.exists(path):
         return out
-    with open(OVERRIDES, encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         head = f.readline().rstrip("\n").split("\t")
         for line in f:
             parts = line.rstrip("\n").split("\t")
@@ -120,33 +134,86 @@ def load_overrides():
     return out
 
 
-def load_scene_lookup():
+def load_scene_lookup(
+    tables_dir: str | Path | None = None,
+    columns_path: str | Path | None = None,
+) -> Callable[[str, Any], str]:
     """group -> readable story title, reusing the review builder's join."""
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
     import build_review as br
-    heroes = br.build_hero_map()
-    groups, by_ep = br.build_element_map()
-    chapters = br.build_chapters()
-    episodes = br.build_episode_chapters()
 
-    def title(table, grp):
-        return br.scene_title(table, grp, groups, by_ep, heroes, episodes, chapters)[0]
+    scope = br.load_column_positions(columns_path)[2] if columns_path is not None else br.SCOPE
+    heroes = br.build_hero_map(tables_dir)
+    groups, by_ep = br.build_element_map(tables_dir)
+    chapters = br.build_chapters(tables_dir)
+    episodes = br.build_episode_chapters(tables_dir)
+
+    def title(table: str, grp: Any) -> str:
+        return br.scene_title(
+            table, grp, groups, by_ep, heroes, episodes, chapters, scope=scope
+        )[0]
     return title
 
 
-def main():
-    os.makedirs(REFERENCE, exist_ok=True)
-    roster = load_roster()
-    bindings = load_id_bindings()
-    overrides = load_overrides()
-    title_of = load_scene_lookup()
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    ap = argparse.ArgumentParser(
+        description="Build per-speaker identity resolution and character line statistics."
+    )
+    ap.add_argument(
+        "--tables",
+        default=TABLES,
+        help=f"Directory containing split table JSON files (default: {TABLES})",
+    )
+    ap.add_argument(
+        "--story",
+        default=STORY,
+        help=f"Directory containing 对话数据.jsonl and receiving 分角色台词.txt (default: {STORY})",
+    )
+    ap.add_argument(
+        "--reference",
+        default=REFERENCE,
+        help=f"Directory for reference TSV outputs (default: {REFERENCE})",
+    )
+    ap.add_argument(
+        "--overrides",
+        default=None,
+        help="Path to hand-maintained 说话人判定.tsv (default: <reference>/说话人判定.tsv)",
+    )
+    ap.add_argument(
+        "--out",
+        default=OUT_MD,
+        help=f"Path to readable Markdown statistics report (default: {OUT_MD})",
+    )
+    ap.add_argument(
+        "--columns",
+        default=None,
+        help="Optional path to column_positions.json",
+    )
+    return ap.parse_args(argv)
 
-    recs = [json.loads(l) for l in open(os.path.join(STORY, "对话数据.jsonl"),
-                                        encoding="utf-8")]
+
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
+    tables_dir = args.tables
+    story_dir = args.story
+    ref_dir = args.reference
+    overrides_path = args.overrides or os.path.join(ref_dir, "说话人判定.tsv")
+    out_md = args.out
+
+    os.makedirs(ref_dir, exist_ok=True)
+    roster = load_roster(tables_dir)
+    bindings = load_id_bindings(tables_dir)
+    overrides = load_overrides(overrides_path)
+    title_of = load_scene_lookup(tables_dir, args.columns)
+
+    with open(os.path.join(story_dir, "对话数据.jsonl"), encoding="utf-8") as f:
+        recs = [json.loads(l) for l in f]
     print("corpus records:", len(recs))
 
     # ---------------------------------------------------------- resolve each
-    speakers = collections.defaultdict(lambda: dict(
+    speakers: dict[str, dict[str, Any]] = collections.defaultdict(lambda: dict(
         n=0, scenes=collections.defaultdict(set), tables=collections.Counter(),
         sample="", voices=collections.Counter()))
     for r in recs:
@@ -163,7 +230,7 @@ def main():
         if r.get("voice_role"):
             s["voices"][r["voice_role"]] += 1
 
-    def classify(name):
+    def classify(name: str) -> tuple[str, str, str, str, str, str]:
         if name in overrides:
             o = overrides[name]
             return (o.get("类型") or "已判定", o.get("对应角色") or "",
@@ -208,7 +275,7 @@ def main():
                          tables=s["tables"], scenes=s["scenes"], voices=s["voices"],
                          scope=" ".join(scopes), where=where))
 
-    with open(os.path.join(REFERENCE, "说话人对应表.tsv"), "w", encoding="utf-8") as f:
+    with open(os.path.join(ref_dir, "说话人对应表.tsv"), "w", encoding="utf-8") as f:
         f.write("说话人\t类型\t对应角色\t游戏内编号\t台词数\t依据\t置信度\t来源\t"
                 "出现场景（用于人工判断）\n")
         for r in rows:
@@ -220,16 +287,17 @@ def main():
             f.write("\t".join([r["name"], r["typ"], r["ident"], r["rid"], str(r["n"]),
                                r["ev"], r["conf"], r["src"],
                                "；".join(uniq[:6])]) + "\n")
-    print("wrote", os.path.join(REFERENCE, "说话人对应表.tsv"))
+    print("wrote", os.path.join(ref_dir, "说话人对应表.tsv"))
     print("by type:", dict(collections.Counter(r["typ"] for r in rows)))
 
     # ------------------------------------------------------------- stats doc
     named = [r for r in rows if r["typ"] in ("可玩角色", "编号角色", "已判定")
              and r["name"] != "（无说话人）"]
     # merge rows that resolve to the same identity (e.g. 小{roleName} + hero)
-    merged = collections.defaultdict(lambda: dict(n=0, names=[], scenes=collections.defaultdict(set),
-                                                  tables=collections.Counter(), rid="", typ="",
-                                                  note="", samples=[]))
+    merged: dict[str, dict[str, Any]] = collections.defaultdict(lambda: dict(
+        n=0, names=[], scenes=collections.defaultdict(set),
+        tables=collections.Counter(), rid="", typ="",
+        note="", samples=[]))
     for r in named:
         # key by the speaker name itself; the researched description is carried
         # alongside as a note so the ranking stays readable
@@ -249,14 +317,14 @@ def main():
 
     rank = sorted(merged.items(), key=lambda kv: -kv[1]["n"])
 
-    with open(os.path.join(REFERENCE, "角色台词统计.tsv"), "w", encoding="utf-8") as f:
+    with open(os.path.join(ref_dir, "角色台词统计.tsv"), "w", encoding="utf-8") as f:
         f.write("角色\t角色编号\t台词数\t场景数\t主要表\t身份说明\n")
         for name, m in rank:
             sc = sum(len(v) for v in m["scenes"].values())
             f.write("\t".join([name, m["rid"], str(m["n"]), str(sc),
                                m["tables"].most_common(1)[0][0], m["note"]]) + "\n")
 
-    with open("角色台词统计.md", "w", encoding="utf-8") as f:
+    with open(out_md, "w", encoding="utf-8") as f:
         f.write("# 角色台词统计\n\n")
         f.write(f"数据来源：`story/对话数据.jsonl`（{len(recs):,} 条，24 张对话表）。\n")
         f.write("说话人取自游戏数据：`character` 角色表、游戏自身配对的角色编号，\n")
@@ -325,16 +393,16 @@ def main():
             if len(items) > 60:
                 f.write(f"| …… | | 另有 {len(items) - 60} 个 |\n")
             f.write("\n")
-    print("wrote 角色台词统计.md")
+    print("wrote", out_md)
 
     # ------------------------------------------------- per-character script
-    by_char = collections.OrderedDict()
+    by_char: collections.OrderedDict[str, list[dict[str, Any]]] = collections.OrderedDict()
     for r in recs:
         shown = r["speaker_resolved"] or r["speaker"]
         if not shown:
             continue
         by_char.setdefault(shown, []).append(r)
-    with open(os.path.join(STORY, "分角色台词.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(story_dir, "分角色台词.txt"), "w", encoding="utf-8") as f:
         f.write("# 分角色台词\n")
         f.write("# 同一角色的所有台词，按剧情顺序排列；未做推测性说话人填充。\n")
         f.write("# 标注为 泛称/NPC 的名字（如「镇民」「老者」）单独成节，它们指向场景位置而非特定个人。\n\n")
@@ -351,7 +419,7 @@ def main():
                         t = f"{r['table']} / {r['group']}"
                     f.write(f"\n  ── {t}\n")
                 f.write(f"     {r['text']}\n")
-    print("wrote", os.path.join(STORY, "分角色台词.txt"))
+    print("wrote", os.path.join(story_dir, "分角色台词.txt"))
 
 
 if __name__ == "__main__":

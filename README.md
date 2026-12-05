@@ -210,6 +210,7 @@ rev1999/
   ```
 
 - **全量实测 6,249 / 6,249 = 100% 命中**，跳过长度的 1–8 分布也正好符合 `%8+1`
+- 按文件名推导是 3.9.0 全量实测（6,249/6,249 = 100%）的分析结论；`scripts/unityfs.py` 运行时默认扫描 `UnityFS` 魔数定位（支持传入文件名校验公式一致性），兼顾无文件名字节流与跨版本容错
 - ⚠️ **实践陷阱**：很多 Unity 解析库遇到头部垃圾时**不报错**，而是静默返回 0 个对象。
   流程里务必断言「魔数已对齐 / 对象数 > 0」，否则会把有内容的包误判成空包
 
@@ -229,7 +230,7 @@ rev1999/
 > 字符串常量，未解析 Lua 的 `fields` 数组，因此无法判断哪个名字对应哪一列。
 > 实测反例：`character.nameEng` 声称在第 11 位，实际在第 24 列；
 > `battle.noAutoFight` 声称在第 12 位，但该列取值是 `''` / `'24'` / `'25\|24'`，并非布尔值。
-> **判定说话人/音频列用的是 `scripts/build_review.py` 里手写核定的列位置表，不是这个文件。**
+> **判定说话人/音频列用的是 `reference/column_positions.json` 里核定的列位置表（由 `scripts/build_review.py` 读取并校验），不是这个文件。**
 > 复核脚本：`python scripts/audit_schema_order.py`（退出码 1 表示发现错位）。
 
 ---
@@ -336,7 +337,8 @@ Texture2D 与 AnimationClip 直接导出。
 adb devices
 adb pull /sdcard/Android/data/com.shenlan.m.reverse1999/files/ResLib/Android/configs <本地>
 
-python scripts/split_tables.py           # AES 解密 + 拆表（1885 张）
+python scripts/decrypt_configs.py        # AES-256-CBC 解密（configs/datacfg_*.dat → decrypted_configs/）
+python scripts/split_tables.py           # 拆表（1885 张，读取 decrypted_configs/）
 python scripts/recover_schemas.py        # 从 Lua 恢复字段名
 python scripts/build_review.py           # 说话人解析 + 场景脚本 + 待判定清单 + 剧情正文
 python scripts/build_stats.py            # 说话人对应表 + 角色台词统计 + 分角色台词
@@ -369,11 +371,13 @@ pip install -r requirements.txt
 | `REV1999_BUNDLES_RAW` | `_stage/bundles_raw` | 带垃圾头的 `bundles/*.dat` |
 | `REV1999_LUA_FULL` | `_stage/lua_full` | 解密后的 LuaJIT 字节码 |
 
-按顺序执行前四个即可得到全部文本产物。`build_review.py` 是主流程，
+按顺序执行前五个即可得到全部文本产物。`build_review.py` 是主流程，
 会重写 `story/` 下的正文与 `review/` 下的清单。
 
 自检（CI 跑的就是这一条）：`python scripts/validate_repo.py --strict`，
 检查编码、换行、JSON / JSONL / TSV 结构、Markdown 链接和脚本语法。
+
+单元测试（标准库 unittest，兼容 pytest）：`python -m unittest discover -s tests`，31 项，`samples/` 的三张小表可直接冒烟跑。
 
 > **列位置已逐张核对**：早期草稿里有 7 张表的正文列指向了错误的列
 > （`tip_dialog`、`bbs_main`、`v2a4_warmup_dialog`、`activity130/131_dialog`、
@@ -432,7 +436,7 @@ https://github.com/iaoz92/rev1999
 **工程层面**（公开后最影响别人复现的两点）：
 
 - **版本时效**：本档案锁定 3.9.0。游戏每次大版本都可能改表结构、加密偏移和资源布局。
-- **列位置是手写核定的**（`scripts/build_review.py`），不是从 Lua 顺序恢复的，换版本必须复核一遍。
+- **列位置是人工核定的**（已外部化至 `reference/column_positions.json`，由 `scripts/build_review.py` 读取并校验），不是从 Lua 顺序恢复的，换版本必须复核一遍。
 
 ---
 
@@ -442,7 +446,8 @@ https://github.com/iaoz92/rev1999
 # 1. 从设备拉新包
 adb pull /sdcard/Android/data/com.shenlan.m.reverse1999/files/ResLib/Android/configs <本地>/configs
 
-# 2. 解密拆表，跟旧版对索引（哪张表新增/删了、行数列数变了，一眼看出来）
+# 2. AES-256-CBC 解密 + 拆表，跟旧版对索引
+python scripts/decrypt_configs.py
 python scripts/split_tables.py
 git diff --stat 表索引.tsv
 

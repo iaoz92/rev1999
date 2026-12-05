@@ -12,18 +12,25 @@
 
 运行：python scripts/build_lang_subsets.py
 """
+from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
 import sys
+from collections.abc import Sequence
+from typing import Any
 
-sys.stdout.reconfigure(encoding="utf-8")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _paths import CJK_RE, configure_utf8_stdout  # noqa: E402
+
+configure_utf8_stdout()
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "story", "剧情脚本.jsonl")
 
-CJK = re.compile("[" + chr(0x4E00) + "-" + chr(0x9FFF) + "]")
+CJK = CJK_RE
 KANA = re.compile("[" + chr(0x3040) + "-" + chr(0x30FF) + "]")
 HANGUL = re.compile("[" + chr(0xAC00) + "-" + chr(0xD7AF) + "]")
 LATIN = re.compile("[A-Za-z]")
@@ -36,7 +43,7 @@ LANGS = [
 ]
 
 
-def is_real(lang, row, zh):
+def is_real(lang: str, row: dict[str, Any], zh: str) -> bool:
     v = (row.get(lang) or "").strip()
     if not v:
         return False
@@ -49,17 +56,29 @@ def is_real(lang, row, zh):
     return v != zh
 
 
-def main():
-    rows = []
-    with open(SRC, encoding="utf-8") as f:
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Split story/剧情脚本.jsonl into verified per-language JSONL subsets.",
+    )
+    parser.add_argument("--src", default=SRC, help=f"Source JSONL file (default: {SRC})")
+    parser.add_argument("--out-dir", default=os.path.join(ROOT, "story"),
+                        help=f"Output directory (default: {os.path.join(ROOT, 'story')})")
+    return parser.parse_args(argv)
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    args = parse_args(argv)
+    rows: list[dict[str, Any]] = []
+    with open(args.src, encoding="utf-8") as f:
         for line in f:
             if line.strip():
                 rows.append(json.loads(line))
 
+    os.makedirs(args.out_dir, exist_ok=True)
     print("读入 %d 条台词" % len(rows))
     for lang, fname, label in LANGS:
         kept = [r for r in rows if is_real(lang, r, (r.get("zh") or "").strip())]
-        out = os.path.join(ROOT, "story", fname)
+        out = os.path.join(args.out_dir, fname)
         with open(out, "w", encoding="utf-8", newline="\n") as f:
             for r in kept:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")

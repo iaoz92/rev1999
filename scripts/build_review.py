@@ -28,86 +28,160 @@ Outputs
   story/对话数据.jsonl           corpus, now with speaker_resolved/speaker_source
   story/剧情全文.txt             readable script, now with resolved names
 """
+from __future__ import annotations
+
+import argparse
+import collections
 import json
 import os
 import re
 import sys
-import io
-import collections
+from pathlib import Path
+from typing import Any
 
-try:
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-except Exception:
-    pass
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+from _paths import CJK_RE as CJK, REFERENCE, configure_utf8_stdout  # noqa: E402
+
+configure_utf8_stdout()
+
+COLUMN_POSITIONS_PATH: Path = REFERENCE / "column_positions.json"
 
 TABLES = "tables"
 REVIEW = "review"
 STORY = "story"
-
-CJK = re.compile(r"[\u4e00-\u9fff]")
 # Wwise event names look like play_<namespace><role token>_<kind>_<index>.
 # The token is kept whole: guide3023 and guide300101 show the namespace is not
 # internally consistent enough to split it into "character + form" reliably.
 GUIDE = re.compile(r"play_(guide)(\d+)_")
 ANYROLE = re.compile(r"play_([a-z]+?)(\d{5,})_", re.I)
 
-# table -> (text col, scene/group col, kind col).  Order here is the corpus order.
-# Columns were verified against the data itself (most Chinese prose; a scene key
-# that repeats) rather than trusted from the earlier draft -- seven of them were
-# pointing at the wrong column, which silently dropped those tables' dialogue.
-TEXT_COLS = {
-    "chapter_map_element_dialog": (6, 0, 2),
-    "room_character_dialog":      (3, 0, None),
-    "weekwalk_dialog":            (7, 0, 2),
-    "dialog_step":                (3, 0, None),
-    "activity163_dialog":         (6, 0, None),
-    "battle_dialog":              (8, 0, None),
-    "hero_story_plot":            (5, 1, 2),
-    "survival_talk":              (2, 1, None),
-    "rouge_talk":                 (1, 0, None),
-    "tip_dialog":                 (5, 0, 2),
-    "hero_story_dispatch_talk":   (2, 0, None),
-    "fairyland_puzzle_talk":      (6, 0, 2),
-    "explore_dialogue":           (5, 0, None),
-    "activity108_dialog":         (6, 0, 2),
-    "activity130_dialog":         (7, 0, 2),
-    "activity131_dialog":         (7, 0, 2),
-    "odyssey_dialog_element":     (6, 0, None),
-    "room_character_dialog_select": (2, 0, None),
-    "sodache_dialog":             (6, 0, None),
-    "dice_dialogue":              (3, 0, None),
-    "v2a4_warmup_dialog":         (2, 0, None),
-    "bbs_main":                   (6, 0, None),
-    "story_pictxt":               (2, 0, None),
-    "explore_story":              (6, 0, None),
-}
 
-# per-table layout overrides: where the speaker and audio columns sit
-LAYOUT = {
-    "chapter_map_element_dialog": dict(spk=5, audio=4),
-    "hero_story_plot":            dict(spk=4, audio=None),
-    "explore_dialogue":           dict(spk=3, audio=4),
-}
+def _is_nonneg_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
 
-# tables written out as complete scene scripts (narration and options included)
-SCRIPTED = set(LAYOUT)
 
-SCOPE = {
-    "chapter_map_element_dialog": "主线剧情",
-    "hero_story_plot": "角色个人剧情",
-    "explore_dialogue": "第三扇门",
-    "room_character_dialog": "房间对话",
-    "weekwalk_dialog": "周常对话",
-    "dialog_step": "对话步骤",
-    "activity163_dialog": "活动剧情",
-    "activity108_dialog": "活动剧情",
-    "activity130_dialog": "活动剧情",
-    "activity131_dialog": "活动剧情",
-    "story_pictxt": "剧情旁白文本",
-    "explore_story": "第三扇门档案",
-    "battle_dialog": "战斗台词",
-}
-SCOPE_ORDER = ["chapter_map_element_dialog", "hero_story_plot", "explore_dialogue"]
+def _load_column_config(
+    path: Path | str | None = None,
+) -> tuple[
+    dict[str, tuple[int, int, int | None]],
+    dict[str, dict[str, int | None]],
+    dict[str, str],
+    list[str],
+    set[str],
+]:
+    """Load and validate dialogue table column positions and scripted flags from JSON."""
+    target = Path(path) if path is not None else COLUMN_POSITIONS_PATH
+    if not target.is_file():
+        raise FileNotFoundError(f"Column positions config not found: {target}")
+
+    with target.open("r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    if not isinstance(data, dict):
+        raise ValueError(f"{target}: top-level JSON value must be an object")
+
+    raw_tables = data.get("tables")
+    if not isinstance(raw_tables, dict) or not raw_tables:
+        raise ValueError(f"{target}: 'tables' must be a non-empty object")
+
+    raw_scope_order = data.get("scope_order")
+    if (
+        not isinstance(raw_scope_order, list)
+        or not all(isinstance(t, str) and t for t in raw_scope_order)
+    ):
+        raise ValueError(f"{target}: 'scope_order' must be a list of table names")
+
+    text_cols: dict[str, tuple[int, int, int | None]] = {}
+    layout: dict[str, dict[str, int | None]] = {}
+    scope: dict[str, str] = {}
+    scripted_tables: set[str] = set()
+
+    for table, cfg in raw_tables.items():
+        if not isinstance(table, str) or not table:
+            raise ValueError(f"{target}: table name must be a non-empty string")
+        if not isinstance(cfg, dict):
+            raise ValueError(f"{target}: table '{table}' entry must be an object")
+
+        for req in ("text_col", "scene_col"):
+            if req not in cfg or not _is_nonneg_int(cfg[req]):
+                raise ValueError(
+                    f"{target}: table '{table}' requires non-negative int '{req}'"
+                )
+
+        kind_col = cfg.get("kind_col")
+        if kind_col is not None and not _is_nonneg_int(kind_col):
+            raise ValueError(
+                f"{target}: table '{table}' field 'kind_col' must be non-negative int or null"
+            )
+
+        speaker_col = cfg.get("speaker_col")
+        if speaker_col is not None and not _is_nonneg_int(speaker_col):
+            raise ValueError(
+                f"{target}: table '{table}' field 'speaker_col' must be non-negative int or null"
+            )
+
+        audio_col = cfg.get("audio_col")
+        if audio_col is not None and not _is_nonneg_int(audio_col):
+            raise ValueError(
+                f"{target}: table '{table}' field 'audio_col' must be non-negative int or null"
+            )
+
+        scripted = cfg.get("scripted", False)
+        if not isinstance(scripted, bool):
+            raise ValueError(
+                f"{target}: table '{table}' field 'scripted' must be a boolean"
+            )
+
+        tbl_scope = cfg.get("scope")
+        if tbl_scope is not None and (not isinstance(tbl_scope, str) or not tbl_scope):
+            raise ValueError(
+                f"{target}: table '{table}' field 'scope' must be a non-empty string or null"
+            )
+
+        text_cols[table] = (cfg["text_col"], cfg["scene_col"], kind_col)
+        if speaker_col is not None or audio_col is not None:
+            layout[table] = {"spk": speaker_col, "audio": audio_col}
+        if scripted is True:
+            scripted_tables.add(table)
+        if tbl_scope is not None:
+            scope[table] = tbl_scope
+
+    missing_order = [t for t in raw_scope_order if t not in text_cols]
+    if missing_order:
+        raise ValueError(
+            f"{target}: 'scope_order' references unknown table(s): {', '.join(missing_order)}"
+        )
+
+    return text_cols, layout, scope, list(raw_scope_order), scripted_tables
+
+
+def load_column_positions(
+    path: Path | str | None = None,
+) -> tuple[
+    dict[str, tuple[int, int, int | None]],
+    dict[str, dict[str, int | None]],
+    dict[str, str],
+    list[str],
+]:
+    """Load and validate dialogue table column positions from JSON.
+
+    Raises FileNotFoundError if the config file is missing, or ValueError if
+    required keys or column indices are malformed. Never falls back silently.
+    """
+    text_cols, layout, scope, scope_order, _ = _load_column_config(path)
+    return text_cols, layout, scope, scope_order
+
+
+def load_scripted_tables(path: Path | str | None = None) -> set[str]:
+    """Return the set of tables explicitly marked ``scripted: true`` in JSON."""
+    return _load_column_config(path)[4]
+
+
+# Loaded from reference/column_positions.json; order is the corpus order.
+# SCRIPTED is strictly derived from each table's `scripted: true` flag.
+TEXT_COLS, LAYOUT, SCOPE, SCOPE_ORDER, SCRIPTED = _load_column_config()
 
 HIDDEN = {"？？？", "???", "??", "？？？……", "{roleName}"}
 PLACEHOLDER = {"？？？", "???", "??", "……", "—", "-", "？？？……"}
@@ -115,34 +189,36 @@ ROLE_PLACEHOLDER = "{roleName}"
 
 
 # --------------------------------------------------------------------------- io
-def rows_of(name):
-    p = os.path.join(TABLES, name + ".json")
+def rows_of(name: str, tables_dir: str | Path | None = None) -> list[list[Any]]:
+    base = TABLES if tables_dir is None else tables_dir
+    p = os.path.join(base, name + ".json")
     if not os.path.exists(p):
         return []
-    d = json.load(open(p, encoding="utf-8"))
+    with open(p, encoding="utf-8") as f:
+        d = json.load(f)
     for x in d:
         if isinstance(x, list) and x and isinstance(x[0], list):
             return x
     return []
 
 
-def clean(t):
+def clean(t: Any) -> str:
     return re.sub(r"\s+", " ", t).strip() if isinstance(t, str) else ""
 
 
-def cjk(s):
+def cjk(s: Any) -> int:
     return len(CJK.findall(s)) if isinstance(s, str) else 0
 
 
 # ------------------------------------------------------------------- evidence
-def build_roster():
+def build_roster(tables_dir: str | Path | None = None) -> set[str]:
     """The game's own character table: the only source accepted as a speaker."""
     # Names are NOT filtered to Chinese: the roster also contains X, APPLe,
     # TTT, J, 6 and 37, and dropping them silently lost their lines.  Only the
     # placeholder-shaped entries are excluded, since those collide with the
     # hidden-speaker token.
-    names = set()
-    for r in rows_of("character"):
+    names: set[str] = set()
+    for r in rows_of("character", tables_dir):
         if len(r) > 1 and isinstance(r[0], int) and isinstance(r[1], str):
             n = clean(r[1])
             if n and n not in ("？？？", "???", "??"):
@@ -150,10 +226,14 @@ def build_roster():
     return names
 
 
-def find_speaker_col(rows, names, text_col):
+def find_speaker_col(
+    rows: list[list[Any]],
+    names: set[str],
+    text_col: int,
+) -> tuple[int, int] | None:
     """Accept a column only when it holds exact roster names."""
     ncol = max(len(r) for r in rows)
-    best = None
+    best: tuple[int, int] | None = None
     for i in range(ncol):
         if i == text_col:
             continue
@@ -169,27 +249,31 @@ def find_speaker_col(rows, names, text_col):
     return best
 
 
-def build_audio():
+def build_audio(
+    tables_dir: str | Path | None = None,
+) -> dict[int, tuple[Any, Any, str]]:
     """audio id -> (event name, bank, source table)."""
-    amap = {}
+    amap: dict[int, tuple[Any, Any, str]] = {}
     for t in ("story_role_audio", "story_audio_short", "story_audio_main",
               "story_audio", "story_audio_system", "story_audio_branch",
               "story_audio_effect"):
-        for x in rows_of(t):
+        for x in rows_of(t, tables_dir):
             if len(x) > 2 and isinstance(x[0], int):
                 amap.setdefault(x[0], (x[1], x[2], t))
     return amap
 
 
-def build_hero_map():
+def build_hero_map(
+    tables_dir: str | Path | None = None,
+) -> dict[int, dict[str, str]]:
     """hero-story group -> the game's own `roleName` for that story group.
 
     `hero_story_plot_group` carries a field literally named `roleName`; it holds
     the hero of that story.  That is the value the `{roleName}` speaker token is
     bound to -- see NecrologistStoryHelper in the shipped Lua.
     """
-    m = {}
-    for r in rows_of("hero_story_plot_group"):
+    m: dict[int, dict[str, str]] = {}
+    for r in rows_of("hero_story_plot_group", tables_dir):
         if len(r) > 7 and isinstance(r[0], int):
             m[r[0]] = dict(title=clean(r[2]) if isinstance(r[2], str) else "",
                            hero=clean(r[7]) if isinstance(r[7], str) else "",
@@ -198,20 +282,26 @@ def build_hero_map():
     return m
 
 
-def build_element_map():
+def build_element_map(
+    tables_dir: str | Path | None = None,
+) -> tuple[dict[int, dict[str, Any]], dict[int, dict[str, Any]]]:
     """main-story dialog group -> dict(title, element, episode).
 
     A dialog group is joined to a map element by col25 for most rows; the block
     that col25 misses (3201-3207) is carried by col11, so both are indexed and
     col25 wins where they disagree.
     """
-    primary, secondary, by_episode = {}, {}, {}
-    for r in rows_of("chapter_map_element"):
+    primary: dict[int, dict[str, Any]] = {}
+    secondary: dict[int, dict[str, Any]] = {}
+    by_episode: dict[int, dict[str, Any]] = {}
+    for r in rows_of("chapter_map_element", tables_dir):
         if len(r) < 26 or not isinstance(r[0], int):
             continue
-        ent = dict(element=r[0],
-                   episode=r[1] if isinstance(r[1], int) else None,
-                   title=clean(r[15]) if isinstance(r[15], str) else "")
+        ent: dict[str, Any] = dict(
+            element=r[0],
+            episode=r[1] if isinstance(r[1], int) else None,
+            title=clean(r[15]) if isinstance(r[15], str) else "",
+        )
         if isinstance(r[1], int):
             by_episode.setdefault(r[1], ent)
         if isinstance(r[25], int) and r[25]:
@@ -223,23 +313,27 @@ def build_element_map():
     return merged, by_episode
 
 
-def build_chapters():
-    ch = {}
-    for r in rows_of("chapter"):
+def build_chapters(
+    tables_dir: str | Path | None = None,
+) -> dict[int, tuple[str, str]]:
+    ch: dict[int, tuple[str, str]] = {}
+    for r in rows_of("chapter", tables_dir):
         if len(r) > 5 and isinstance(r[0], int):
             ch[r[0]] = (clean(r[1]) if isinstance(r[1], str) else "",
                         clean(r[5]) if isinstance(r[5], str) else "")
     return ch
 
 
-def build_episode_chapters():
-    ep = {}
-    for r in rows_of("episode"):
+def build_episode_chapters(
+    tables_dir: str | Path | None = None,
+) -> dict[int, dict[str, Any]]:
+    ep: dict[int, dict[str, Any]] = {}
+    for r in rows_of("episode", tables_dir):
         if len(r) > 3 and isinstance(r[0], int):
             ep[r[0]] = dict(title=clean(r[3]) if isinstance(r[3], str) else "",
                             chapter=r[1] if len(r) > 1 and isinstance(r[1], int) else None)
-    ch = {}
-    for r in rows_of("chapter"):
+    ch: dict[int, str] = {}
+    for r in rows_of("chapter", tables_dir):
         if len(r) > 1 and isinstance(r[0], int):
             ch[r[0]] = clean(r[1]) if isinstance(r[1], str) else ""
     for k, v in ep.items():
@@ -247,7 +341,10 @@ def build_episode_chapters():
     return ep
 
 
-def voice_of(audio_id, amap):
+def voice_of(
+    audio_id: int | None,
+    amap: dict[int, tuple[Any, Any, str]],
+) -> dict[str, str] | None:
     """The game's own voice-role token for a line, taken verbatim from the event
     name.  Kept whole rather than split into "character + form" -- `guide3023`
     (four digits) and `guide300101` (six) show the namespace is not uniform
@@ -265,19 +362,32 @@ def voice_of(audio_id, amap):
     return None
 
 
-def video_label(v):
+def video_label(v: dict[str, str] | None) -> str:
     return f"{v['kind']}{v['token']}" if v else ""
 
 
 # ------------------------------------------------------------------- assembly
-def load_scenes(amap, names):
+def load_scenes(
+    amap: dict[int, tuple[Any, Any, str]],
+    names: set[str],
+    *,
+    tables_dir: str | Path | None = None,
+    text_cols: dict[str, tuple[int, int, int | None]] | None = None,
+    layout: dict[str, dict[str, int | None]] | None = None,
+    scripted: set[str] | None = None,
+) -> collections.OrderedDict[tuple[str, Any], list[dict[str, Any]]]:
     """Rebuild every scene from the source tables, in the corpus' own order."""
-    scenes = collections.OrderedDict()
-    for table, (tc, gc, kc) in TEXT_COLS.items():
-        rows = rows_of(table)
+    cols = TEXT_COLS if text_cols is None else text_cols
+    lay_map = LAYOUT if layout is None else layout
+    scripted_set = SCRIPTED if scripted is None else scripted
+    scenes: collections.OrderedDict[tuple[str, Any], list[dict[str, Any]]] = (
+        collections.OrderedDict()
+    )
+    for table, (tc, gc, kc) in cols.items():
+        rows = rows_of(table, tables_dir)
         if not rows:
             continue
-        lay = LAYOUT.get(table)
+        lay = lay_map.get(table)
         if lay:
             spk_i = lay["spk"]
             aud_i = lay["audio"]
@@ -292,7 +402,7 @@ def load_scenes(amap, names):
                 continue
             # narration-only tables keep their old filter; scripted tables keep
             # every line so the scene stays readable end to end
-            if table not in SCRIPTED and cjk(text) < 2:
+            if table not in scripted_set and cjk(text) < 2:
                 continue
             kind = row[kc] if kc is not None and kc < len(row) else None
             grp = row[gc] if gc < len(row) else None
@@ -305,7 +415,10 @@ def load_scenes(amap, names):
     return scenes
 
 
-def resolve(rec, heroes):
+def resolve(
+    rec: dict[str, Any],
+    heroes: dict[int, dict[str, str]],
+) -> tuple[str, str, bool]:
     """Return (display_name, source, still_hidden).
 
     A name is produced only where the game's own data supplies it.  `？？？` is
@@ -326,8 +439,19 @@ def resolve(rec, heroes):
     return raw, "as-stored", False
 
 
-def scene_title(table, grp, groups, by_ep, heroes, episodes, chapters):
+def scene_title(
+    table: str,
+    grp: Any,
+    groups: dict[int, dict[str, Any]],
+    by_ep: dict[int, dict[str, Any]],
+    heroes: dict[int, dict[str, str]],
+    episodes: dict[int, dict[str, Any]],
+    chapters: dict[int, tuple[str, str]],
+    *,
+    scope: dict[str, str] | None = None,
+) -> tuple[str, str]:
     """A natural heading for the scene, taken from the game's own tables."""
+    scope_map = SCOPE if scope is None else scope
     if table == "hero_story_plot":
         h = heroes.get(grp)
         if h:
@@ -350,27 +474,69 @@ def scene_title(table, grp, groups, by_ep, heroes, episodes, chapters):
         if ch and ch[0]:
             return f"{ch[0]} · {grp}", ch[1]
         return f"第三扇门 {grp}", ""
-    return f"{SCOPE.get(table, table)} · 组{grp}", ""
+    return f"{scope_map.get(table, table)} · 组{grp}", ""
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    ap = argparse.ArgumentParser(
+        description="Rebuild whole-scene review sheets and resolved story corpus."
+    )
+    ap.add_argument(
+        "--tables",
+        default=TABLES,
+        help=f"Directory containing split table JSON files (default: {TABLES})",
+    )
+    ap.add_argument(
+        "--review",
+        default=REVIEW,
+        help=f"Directory for review outputs (default: {REVIEW})",
+    )
+    ap.add_argument(
+        "--story",
+        default=STORY,
+        help=f"Directory for story corpus outputs (default: {STORY})",
+    )
+    ap.add_argument(
+        "--columns",
+        default=str(COLUMN_POSITIONS_PATH),
+        help="Path to column_positions.json",
+    )
+    return ap.parse_args(argv)
 
 
 # ---------------------------------------------------------------------- write
-def main():
-    os.makedirs(REVIEW, exist_ok=True)
-    os.makedirs(STORY, exist_ok=True)
-    amap = build_audio()
-    heroes = build_hero_map()
-    groups, by_ep = build_element_map()
-    chapters = build_chapters()
-    episodes = build_episode_chapters()
-    names = build_roster()
-    scenes = load_scenes(amap, names)
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
+    tables_dir = args.tables
+    review_dir = args.review
+    story_dir = args.story
+    text_cols, layout, scope, scope_order, scripted = _load_column_config(args.columns)
+
+    os.makedirs(review_dir, exist_ok=True)
+    os.makedirs(story_dir, exist_ok=True)
+    amap = build_audio(tables_dir)
+    heroes = build_hero_map(tables_dir)
+    groups, by_ep = build_element_map(tables_dir)
+    chapters = build_chapters(tables_dir)
+    episodes = build_episode_chapters(tables_dir)
+    names = build_roster(tables_dir)
+    scenes = load_scenes(
+        amap,
+        names,
+        tables_dir=tables_dir,
+        text_cols=text_cols,
+        layout=layout,
+        scripted=scripted,
+    )
 
     total = sum(len(v) for v in scenes.values())
     print(f"scenes: {len(scenes)}   records: {total}")
 
-    unresolved_by_scene = collections.OrderedDict()
-    per_line = []
-    resolutions = collections.Counter()
+    unresolved_by_scene: collections.OrderedDict[tuple[str, Any], list[dict[str, Any]]] = (
+        collections.OrderedDict()
+    )
+    per_line: list[dict[str, Any]] = []
+    resolutions: collections.Counter[str] = collections.Counter()
     for key, recs in scenes.items():
         for rec in recs:
             name, source, hidden = resolve(rec, heroes)
@@ -384,12 +550,12 @@ def main():
     print("resolution sources:", dict(resolutions))
 
     ordered = sorted(unresolved_by_scene.items(),
-                     key=lambda kv: (SCOPE_ORDER.index(kv[0][0])
-                                     if kv[0][0] in SCOPE_ORDER else len(SCOPE_ORDER),
+                     key=lambda kv: (scope_order.index(kv[0][0])
+                                     if kv[0][0] in scope_order else len(scope_order),
                                      kv[0][1] if isinstance(kv[0][1], int) else 0))
 
     # ---------------------------------------------------------- scene script
-    path = os.path.join(REVIEW, "待判定_场景脚本.txt")
+    path = os.path.join(review_dir, "待判定_场景脚本.txt")
     with open(path, "w", encoding="utf-8") as f:
         f.write("# 待人工判定的场景脚本\n")
         f.write("# 说明：只列出仍存在隐藏说话人的场景。每个场景按游戏播放顺序完整给出，\n")
@@ -403,11 +569,13 @@ def main():
 
         last_scope = None
         for (table, grp), hid in ordered:
-            if SCOPE.get(table) != last_scope:
-                last_scope = SCOPE.get(table)
+            if scope.get(table) != last_scope:
+                last_scope = scope.get(table)
                 f.write("\n" + "#" * 84 + f"\n####  {last_scope}\n" + "#" * 84 + "\n")
             recs = scenes[(table, grp)]
-            title, extra = scene_title(table, grp, groups, by_ep, heroes, episodes, chapters)
+            title, extra = scene_title(
+                table, grp, groups, by_ep, heroes, episodes, chapters, scope=scope
+            )
             f.write("\n" + "=" * 84 + "\n")
             f.write(f"场景：{title}\n")
             f.write(f"      表 {table} / 组 {grp}")
@@ -443,21 +611,25 @@ def main():
     print("wrote", path)
 
     # ------------------------------------------------------------- per line
-    path = os.path.join(REVIEW, "待判定_逐行清单.tsv")
+    path = os.path.join(review_dir, "待判定_逐行清单.tsv")
     with open(path, "w", encoding="utf-8") as f:
         f.write("场景分类\t表\t组\t场景标题\t行号\t说话人原值\t游戏语音角色\t台词\n")
         for rec in per_line:
-            title, _ = scene_title(rec["table"], rec["group"], groups, by_ep,
-                                   heroes, episodes, chapters)
+            title, _ = scene_title(
+                rec["table"], rec["group"], groups, by_ep,
+                heroes, episodes, chapters, scope=scope
+            )
             f.write("\t".join([
-                SCOPE.get(rec["table"], rec["table"]), rec["table"], str(rec["group"]),
+                scope.get(rec["table"], rec["table"]), rec["table"], str(rec["group"]),
                 title, str(rec["row"]), rec["raw"],
                 video_label(rec["voice"]) or "无语音信息",
                 rec["text"].replace("\t", " ")]) + "\n")
     print("wrote", path)
 
     # ------------------------------------------------------------ fill-in
-    units = collections.OrderedDict()
+    units: collections.OrderedDict[tuple[str, str], dict[str, Any]] = (
+        collections.OrderedDict()
+    )
     for (table, grp), hid in ordered:
         for r in hid:
             key = (table, video_label(r["voice"]) or "无语音信息")
@@ -467,14 +639,14 @@ def main():
                 u["scenes"].append(grp)
             if not u["first"]:
                 u["first"] = r["text"]
-    path = os.path.join(REVIEW, "待判定_回填表.tsv")
+    path = os.path.join(review_dir, "待判定_回填表.tsv")
     with open(path, "w", encoding="utf-8") as f:
         f.write("编号\t场景分类\t表\t游戏语音角色\t台词数\t涉及场景数\t示例台词\t"
                 "说话人是谁（请填）\t时期或形态（请填）\t不确定之处（请填）\t"
                 "置信度（high/medium/low）\t备注\n")
         for i, ((table, voice), u) in enumerate(
-                sorted(units.items(), key=lambda kv: (SCOPE_ORDER.index(kv[0][0])
-                                                      if kv[0][0] in SCOPE_ORDER else 9,
+                sorted(units.items(), key=lambda kv: (scope_order.index(kv[0][0])
+                                                      if kv[0][0] in scope_order else 9,
                                                       -kv[1]["n"])), 1):
             if voice.startswith("guide5078"):
                 note = ("已考证：这是「小径」叙事层的旁白，游戏未给名字，"
@@ -485,14 +657,14 @@ def main():
             else:
                 note = ""
             f.write("\t".join([
-                f"U{i:03d}", SCOPE.get(table, table), table, voice, str(u["n"]),
+                f"U{i:03d}", scope.get(table, table), table, voice, str(u["n"]),
                 str(len(u["scenes"])), u["first"][:70], "", "", "", "", note]) + "\n")
     print(f"wrote {path}  ({len(units)} rows to answer)")
     for (table, voice), u in sorted(units.items(), key=lambda kv: -kv[1]["n"]):
-        print(f"   {SCOPE.get(table, table):8} {voice:12} {u['n']:5} 行  {len(u['scenes']):3} 个场景")
+        print(f"   {scope.get(table, table):8} {voice:12} {u['n']:5} 行  {len(u['scenes']):3} 个场景")
 
     # -------------------------------------------------------- evidence table
-    path = os.path.join(REVIEW, "说话人解析依据.tsv")
+    path = os.path.join(review_dir, "说话人解析依据.tsv")
     with open(path, "w", encoding="utf-8") as f:
         f.write("说话人原值\t处理结果\t行数\t依据\n")
         ev_role = ("hero_story_plot_group 表里该剧情组的字段，字段名本身就是 roleName，"
@@ -509,13 +681,13 @@ def main():
                    "全量检索 1,885 张表后，5078 只在这两个音频前缀里出现，"
                    "character 表中没有任何 5xxx 段编号。详见 reference/小径旁白考证.md")
         ev_exp = ("第三扇门玩法的旁白，音频列指向 play_guide507807_mishivoc_*；"
-                   "与主线的 guide507801 同属 5078 号语音角色")
+                  "与主线的 guide507801 同属 5078 号语音角色")
         ev_hero = "hero_story_plot 表没有音频列，无法从配音反查"
-        for raw, res, ev, scope in (
+        for raw, res, ev, scope_label in (
                 ("？？？（主线剧情）", "未解析，仅记录游戏语音角色", ev_main, "主线剧情"),
                 ("？？？（第三扇门）", "未解析，仅记录游戏语音角色", ev_exp, "第三扇门"),
                 ("？？？（角色个人剧情）", "未解析，无语音信息", ev_hero, "角色个人剧情")):
-            n = sum(1 for r in per_line if SCOPE.get(r["table"]) == scope)
+            n = sum(1 for r in per_line if scope.get(r["table"]) == scope_label)
             f.write("\t".join([raw, res, str(n), ev]) + "\n")
         f.write("\t".join([
             "（对照）游戏语音角色的命名规则",
@@ -529,11 +701,26 @@ def main():
             "是否为同一个人的不同形态，无法从数据判定"]) + "\n")
     print("wrote", path)
 
-    write_story(scenes, groups, by_ep, heroes, episodes, chapters)
+    write_story(
+        scenes, groups, by_ep, heroes, episodes, chapters,
+        story_dir=story_dir, scope=scope,
+    )
 
 
-def write_story(scenes, groups, by_ep, heroes, episodes, chapters):
-    with open(os.path.join(STORY, "对话数据.jsonl"), "w", encoding="utf-8") as f:
+def write_story(
+    scenes: collections.OrderedDict[tuple[str, Any], list[dict[str, Any]]],
+    groups: dict[int, dict[str, Any]],
+    by_ep: dict[int, dict[str, Any]],
+    heroes: dict[int, dict[str, str]],
+    episodes: dict[int, dict[str, Any]],
+    chapters: dict[int, tuple[str, str]],
+    *,
+    story_dir: str | Path | None = None,
+    scope: dict[str, str] | None = None,
+) -> None:
+    out_dir = STORY if story_dir is None else story_dir
+    scope_map = SCOPE if scope is None else scope
+    with open(os.path.join(out_dir, "对话数据.jsonl"), "w", encoding="utf-8") as f:
         for (table, grp), items in scenes.items():
             for r in items:
                 f.write(json.dumps({
@@ -543,18 +730,20 @@ def write_story(scenes, groups, by_ep, heroes, episodes, chapters):
                     "voice_role": video_label(r["voice"]), "text": r["text"],
                 }, ensure_ascii=False) + "\n")
 
-    with open(os.path.join(STORY, "剧情全文.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "剧情全文.txt"), "w", encoding="utf-8") as f:
         f.write("# 重返未来：1999 — 剧情全文（中文）\n")
         f.write("# 按游戏表格顺序输出，未做重排；24 张对话表全部保留。\n")
         f.write("# 说话人取自游戏数据；{roleName} 一类占位符已按游戏自身配置解析，\n")
         f.write("# 仍未确定的以 ？？？ 保留，不做推断。\n\n")
         last = None
         for (table, grp), items in scenes.items():
-            label = SCOPE.get(table, table)
+            label = scope_map.get(table, table)
             if label != last:
                 last = label
                 f.write("\n" + "#" * 78 + f"\n####  {label}\n" + "#" * 78 + "\n")
-            title, extra = scene_title(table, grp, groups, by_ep, heroes, episodes, chapters)
+            title, extra = scene_title(
+                table, grp, groups, by_ep, heroes, episodes, chapters, scope=scope_map
+            )
             f.write(f"\n{'=' * 78}\n### {title}   [{table} / {grp}]"
                     f"{'   （' + extra + '）' if extra else ''}   ({len(items)} 句)\n{'=' * 78}\n")
             for it in items:
@@ -566,8 +755,8 @@ def write_story(scenes, groups, by_ep, heroes, episodes, chapters):
                     f.write(f"  {it['name']}：{it['text']}\n")
                 else:
                     f.write(f"  {it['text']}\n")
-    print("rewrote", os.path.join(STORY, "对话数据.jsonl"))
-    print("rewrote", os.path.join(STORY, "剧情全文.txt"))
+    print("rewrote", os.path.join(out_dir, "对话数据.jsonl"))
+    print("rewrote", os.path.join(out_dir, "剧情全文.txt"))
 
 
 if __name__ == "__main__":

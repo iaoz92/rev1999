@@ -1,0 +1,251 @@
+{
+  "verified_on": "3.9.0",
+  "notes": "24 张对话表的列位置均按实际表格数据人工核定（正文列取中文正文最多的列，场景/分组列取重复出现的场景键）；reference/表字段名.json 仅保留列名集合且无顺序，无法自动推回列下标，因此统一外置在此配置文件中。",
+  "scope_order": [
+    "chapter_map_element_dialog",
+    "hero_story_plot",
+    "explore_dialogue"
+  ],
+  "tables": {
+    "chapter_map_element_dialog": {
+      "text_col": 6,
+      "scene_col": 0,
+      "kind_col": 2,
+      "speaker_col": 5,
+      "audio_col": 4,
+      "scripted": true,
+      "scope": "主线剧情",
+      "verified_on": "3.9.0"
+    },
+    "room_character_dialog": {
+      "text_col": 3,
+      "scene_col": 0,
+      "kind_col": null,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": "房间对话",
+      "verified_on": "3.9.0"
+    },
+    "weekwalk_dialog": {
+      "text_col": 7,
+      "scene_col": 0,
+      "kind_col": 2,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": "周常对话",
+      "verified_on": "3.9.0"
+    },
+    "dialog_step": {
+      "text_col": 3,
+      "scene_col": 0,
+      "kind_col": null,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": "对话步骤",
+      "verified_on": "3.9.0"
+    },
+    "activity163_dialog": {
+      "text_col": 6,
+      "scene_col": 0,
+      "kind_col": null,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": "活动剧情",
+      "verified_on": "3.9.0"
+    },
+    "battle_dialog": {
+      "text_col": 8,
+      "scene_col": 0,
+      "kind_col": null,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": "战斗台词",
+      "verified_on": "3.9.0"
+    },
+    "hero_story_plot": {
+      "text_col": 5,
+      "scene_col": 1,
+      "kind_col": 2,
+      "speaker_col": 4,
+      "audio_col": null,
+      "scripted": true,
+      "scope": "角色个人剧情",
+      "verified_on": "3.9.0"
+    },
+    "survival_talk": {
+      "text_col": 2,
+      "scene_col": 1,
+      "kind_col": null,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": null,
+      "verified_on": "3.9.0"
+    },
+    "rouge_talk": {
+      "text_col": 1,
+      "scene_col": 0,
+      "kind_col": null,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": null,
+      "verified_on": "3.9.0"
+    },
+    "tip_dialog": {
+      "text_col": 5,
+      "scene_col": 0,
+      "kind_col": 2,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": null,
+      "verified_on": "3.9.0"
+    },
+    "hero_story_dispatch_talk": {
+      "text_col": 2,
+      "scene_col": 0,
+      "kind_col": null,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": null,
+      "verified_on": "3.9.0"
+    },
+    "fairyland_puzzle_talk": {
+      "text_col": 6,
+      "scene_col": 0,
+      "kind_col": 2,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": null,
+      "verified_on": "3.9.0"
+    },
+    "explore_dialogue": {
+      "text_col": 5,
+      "scene_col": 0,
+      "kind_col": null,
+      "speaker_col": 3,
+      "audio_col": 4,
+      "scripted": true,
+      "scope": "第三扇门",
+      "verified_on": "3.9.0"
+    },
+    "activity108_dialog": {
+      "text_col": 6,
+      "scene_col": 0,
+      "kind_col": 2,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": "活动剧情",
+      "verified_on": "3.9.0"
+    },
+    "activity130_dialog": {
+      "text_col": 7,
+      "scene_col": 0,
+      "kind_col": 2,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": "活动剧情",
+      "verified_on": "3.9.0"
+    },
+    "activity131_dialog": {
+      "text_col": 7,
+      "scene_col": 0,
+      "kind_col": 2,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": "活动剧情",
+      "verified_on": "3.9.0"
+    },
+    "odyssey_dialog_element": {
+      "text_col": 6,
+      "scene_col": 0,
+      "kind_col": null,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": null,
+      "verified_on": "3.9.0"
+    },
+    "room_character_dialog_select": {
+      "text_col": 2,
+      "scene_col": 0,
+      "kind_col": null,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": null,
+      "verified_on": "3.9.0"
+    },
+    "sodache_dialog": {
+      "text_col": 6,
+      "scene_col": 0,
+      "kind_col": null,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": null,
+      "verified_on": "3.9.0"
+    },
+    "dice_dialogue": {
+      "text_col": 3,
+      "scene_col": 0,
+      "kind_col": null,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": null,
+      "verified_on": "3.9.0"
+    },
+    "v2a4_warmup_dialog": {
+      "text_col": 2,
+      "scene_col": 0,
+      "kind_col": null,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": null,
+      "verified_on": "3.9.0"
+    },
+    "bbs_main": {
+      "text_col": 6,
+      "scene_col": 0,
+      "kind_col": null,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": null,
+      "verified_on": "3.9.0"
+    },
+    "story_pictxt": {
+      "text_col": 2,
+      "scene_col": 0,
+      "kind_col": null,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": "剧情旁白文本",
+      "verified_on": "3.9.0"
+    },
+    "explore_story": {
+      "text_col": 6,
+      "scene_col": 0,
+      "kind_col": null,
+      "speaker_col": null,
+      "audio_col": null,
+      "scripted": false,
+      "scope": "第三扇门档案",
+      "verified_on": "3.9.0"
+    }
+  }
+}

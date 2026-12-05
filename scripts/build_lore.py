@@ -8,19 +8,24 @@ script pulls out the ones with real research value into 考据/.
 Layouts were determined from the data (which column carries the prose), not
 guessed from the recovered field names -- those lists are not in column order.
 """
+from __future__ import annotations
+
+import argparse
+import collections
 import json
 import os
 import re
 import sys
-import collections
+from collections.abc import Sequence
+from typing import Any, TextIO
 
-try:
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-except Exception:
-    pass
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _paths import CJK_RE, configure_utf8_stdout  # noqa: E402
+
+configure_utf8_stdout()
 
 OUT = "考据"
-CJK = re.compile(r"[\u4e00-\u9fff]")
+CJK = CJK_RE
 
 # markup that ships inside the strings and would only add noise when reading
 TAG = re.compile(r"</?(?:b|i|u|s|size|color|link|material|quad|indent|line-height|"
@@ -29,18 +34,19 @@ VOICE_MARK = re.compile(r"#[0-9]+(?:\.[0-9]+)?")
 ESC = re.compile(r"\\&")
 
 
-def rows_of(name):
-    p = f"tables/{name}.json"
+def rows_of(name: str, tables_dir: str = "tables") -> list[list[Any]]:
+    p = os.path.join(tables_dir, f"{name}.json")
     if not os.path.exists(p):
         return []
-    d = json.load(open(p, encoding="utf-8"))
+    with open(p, encoding="utf-8") as f:
+        d = json.load(f)
     for x in d:
         if isinstance(x, list) and x and isinstance(x[0], list):
             return x
     return []
 
 
-def clean(t, drop_voice=False):
+def clean(t: Any, drop_voice: bool = False) -> str:
     if not isinstance(t, str):
         return ""
     s = ESC.sub("\n", t)
@@ -53,27 +59,40 @@ def clean(t, drop_voice=False):
     return s.strip()
 
 
-def cjk(s):
+def cjk(s: Any) -> int:
     return len(CJK.findall(s)) if isinstance(s, str) else 0
 
 
-def write(fh, header, body):
+def write(fh: TextIO, header: str, body: str) -> None:
     fh.write(f"\n{'=' * 78}\n## {header}\n{'=' * 78}\n")
     fh.write(body.rstrip() + "\n")
 
 
-def main():
-    os.makedirs(OUT, exist_ok=True)
-    roster = {}
-    for r in rows_of("character"):
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Extract non-dialogue lore and prose tables into readable text files.",
+    )
+    parser.add_argument("--tables", default="tables", help="Input tables directory (default: tables)")
+    parser.add_argument("--out", default=OUT, help=f"Output directory (default: {OUT})")
+    return parser.parse_args(argv)
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    args = parse_args(argv)
+    tables_dir = args.tables
+    out_dir = args.out
+
+    os.makedirs(out_dir, exist_ok=True)
+    roster: dict[int, str] = {}
+    for r in rows_of("character", tables_dir):
         if len(r) > 1 and isinstance(r[0], int) and isinstance(r[1], str):
             roster[r[0]] = clean(r[1])
     print("roster:", len(roster))
 
     # ---------------------------------------------------- 1. 角色档案
-    rows = rows_of("character_data")
+    rows = rows_of("character_data", tables_dir)
     n = 0
-    with open(os.path.join(OUT, "角色档案.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "角色档案.txt"), "w", encoding="utf-8") as f:
         f.write("# 角色档案（character_data）\n")
         f.write("# 游戏里以「展品 / 藏品」形式写的角色设定与档案文本。\n")
         f.write("# 列：heroId / 序号 / 标题 / 正文\n")
@@ -90,9 +109,9 @@ def main():
     print(f"角色档案: {n} 条")
 
     # ---------------------------------------------------- 2. 世界文献
-    rows = rows_of("chapter_map_fragment")
+    rows = rows_of("chapter_map_fragment", tables_dir)
     n = 0
-    with open(os.path.join(OUT, "世界文献.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "世界文献.txt"), "w", encoding="utf-8") as f:
         f.write("# 世界文献（chapter_map_fragment）\n")
         f.write("# 游戏章节地图上可拾取的实体文献：报纸、广告、公告、书信、笔录等。\n")
         for r in rows:
@@ -107,9 +126,9 @@ def main():
     print(f"世界文献: {n} 条")
 
     # ---------------------------------------------------- 3. 道具志
-    rows = rows_of("item")
+    rows = rows_of("item", tables_dir)
     n = 0
-    with open(os.path.join(OUT, "道具志.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "道具志.txt"), "w", encoding="utf-8") as f:
         f.write("# 道具志（item）\n")
         f.write("# 每件道具的用途说明与风味文本。\n")
         for r in rows:
@@ -130,9 +149,9 @@ def main():
     print(f"道具志: {n} 条")
 
     # ---------------------------------------------------- 4. 游戏内信件
-    rows = rows_of("mail")
+    rows = rows_of("mail", tables_dir)
     n = 0
-    with open(os.path.join(OUT, "游戏内信件.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "游戏内信件.txt"), "w", encoding="utf-8") as f:
         f.write("# 游戏内信件（mail）\n")
         f.write("# 含剧情信件与运营公告，后者已标注。\n")
         for r in rows:
@@ -153,9 +172,9 @@ def main():
     print(f"游戏内信件: {n} 条")
 
     # ---------------------------------------------------- 5. 签到词条
-    rows = rows_of("sign_in_word")
+    rows = rows_of("sign_in_word", tables_dir)
     n = 0
-    with open(os.path.join(OUT, "签到词条.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "签到词条.txt"), "w", encoding="utf-8") as f:
         f.write("# 每日签到词条（sign_in_word）\n")
         f.write("# 每天一条的世界观小知识／角色日常，累计 1,279 条。\n")
         for r in rows:
@@ -170,9 +189,9 @@ def main():
     print(f"签到词条: {n} 条")
 
     # ---------------------------------------------------- 6. 角色语音台词
-    rows = rows_of("character_voice")
-    byhero = collections.defaultdict(list)
-    unknown = collections.Counter()
+    rows = rows_of("character_voice", tables_dir)
+    byhero: dict[Any, list[tuple[str, str]]] = collections.defaultdict(list)
+    unknown: collections.Counter[Any] = collections.Counter()
     for r in rows:
         if len(r) < 16:
             continue
@@ -184,7 +203,7 @@ def main():
         if hid not in roster:
             unknown[hid] += 1
     n = 0
-    with open(os.path.join(OUT, "角色语音台词.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "角色语音台词.txt"), "w", encoding="utf-8") as f:
         f.write("# 角色语音台词（character_voice）\n")
         f.write("# 按角色分组。这是台词量最大的一张表（中文约 19.7 万字），\n")
         f.write("# 但它是「语音库」而非剧情，因此先前没有并入剧情语料。\n")
@@ -205,14 +224,14 @@ def main():
 
     # ---------------------------------------------------- 7. 活动散文与梗概
     n = 0
-    with open(os.path.join(OUT, "活动散文与事件梗概.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "活动散文与事件梗概.txt"), "w", encoding="utf-8") as f:
         f.write("# 活动散文与事件梗概\n")
         f.write("# 含各 activity*_story 的散文正文，以及 copost_event_text 的事件梗概。\n")
         for t in ("activity123_story", "activity104_story", "activity120_story",
                   "activity121_story", "activity122_story", "activity134_story",
                   "activity142_story", "activity144_story", "activity164_story",
                   "activity165_story", "activity108_story", "bbs_story"):
-            for r in rows_of(t):
+            for r in rows_of(t, tables_dir):
                 if len(r) < 8:
                     continue
                 title = clean(r[5]) if isinstance(r[5], str) else ""
@@ -223,7 +242,7 @@ def main():
                 head = " · ".join(x for x in (sub, title) if x) or f"{t} {r[0]}"
                 write(f, f"[{t}] {head}", body)
                 n += 1
-        for r in rows_of("copost_event_text"):
+        for r in rows_of("copost_event_text", tables_dir):
             if len(r) < 2:
                 continue
             body = clean(r[1])
@@ -234,9 +253,9 @@ def main():
     print(f"活动散文与事件梗概: {n} 条")
 
     # ---------------------------------------------------- 8. 时装描述
-    rows = rows_of("skin")
+    rows = rows_of("skin", tables_dir)
     n = 0
-    with open(os.path.join(OUT, "时装描述.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "时装描述.txt"), "w", encoding="utf-8") as f:
         f.write("# 时装与皮肤描述（skin）\n")
         f.write("# 取其中的名称、说明与文案列。\n")
         for r in rows:
@@ -252,9 +271,9 @@ def main():
     print(f"时装描述: {n} 条")
 
     # ---------------------------------------------------- 9. 肉鸽造物志
-    rows = rows_of("rogue_collection")
+    rows = rows_of("rogue_collection", tables_dir)
     n = 0
-    with open(os.path.join(OUT, "肉鸽造物志.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "肉鸽造物志.txt"), "w", encoding="utf-8") as f:
         f.write("# 肉鸽造物志（rogue_collection）\n")
         f.write("# 「不休荒原」玩法里各造物的描述文本。\n")
         for r in rows:
@@ -269,8 +288,8 @@ def main():
     print(f"肉鸽造物志: {n} 条")
 
     # ---------------------------------------------------- 索引
-    total = 0
-    with open(os.path.join(OUT, "README.md"), "w", encoding="utf-8") as f:
+    total = 0.0
+    with open(os.path.join(out_dir, "README.md"), "w", encoding="utf-8") as f:
         f.write("# 考据资料\n\n")
         f.write("这些是**剧情语料之外**的文本，来自此前没有读过的配置表。\n")
         f.write("每份文件的表头都写明了来源表与文本性质。\n\n")
@@ -285,12 +304,12 @@ def main():
                 ("活动散文与事件梗概.txt", "activity*_story / copost_event_text", "活动散文正文与事件梗概"),
                 ("时装描述.txt", "skin", "时装名称与文案"),
                 ("肉鸽造物志.txt", "rogue_collection", "不休荒原造物描述")):
-            p = os.path.join(OUT, fn)
+            p = os.path.join(out_dir, fn)
             size = os.path.getsize(p) / 1024 if os.path.exists(p) else 0
             total += size
             f.write(f"| `{fn}` | `{tbl}` | {desc}（{size:,.0f} KB） |\n")
         f.write(f"\n合计约 {total/1024:,.1f} MB。\n")
-    print(f"wrote {OUT}/  （合计 {total/1024:.1f} MB）")
+    print(f"wrote {out_dir}/  （合计 {total/1024:.1f} MB）")
 
 
 if __name__ == "__main__":

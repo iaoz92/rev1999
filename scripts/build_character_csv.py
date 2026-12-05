@@ -10,17 +10,22 @@ Outputs
   角色时间线.csv   一行 = 一个角色在一个脚本中的出场
   角色总表.csv     一行 = 一个角色
 """
+from __future__ import annotations
+
+import argparse
 import collections
 import csv
 import json
 import os
 import re
 import sys
+from collections.abc import Sequence
+from typing import Any
 
-try:
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-except Exception:
-    pass
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _paths import configure_utf8_stdout  # noqa: E402
+
+configure_utf8_stdout()
 
 VER = re.compile(r"^【(\d+)\.(\d+)】")
 CH = re.compile(r"^第([一二三四五六七八九十]+)章")
@@ -28,7 +33,7 @@ CN_NUM = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7,
           "八": 8, "九": 9, "十": 10, "十一": 11, "十二": 12, "十三": 13}
 
 
-def classify(title):
+def classify(title: str) -> tuple[str, int | None, tuple[int, int] | None, tuple[int, int, int]]:
     """-> (归类, 主线章节号, 版本元组, 排序键)"""
     if title.startswith("序章"):
         return "主线", 0, None, (0, 0, 0)
@@ -42,18 +47,22 @@ def classify(title):
     return "其它", None, None, (2, 0, 0)
 
 
-def load_speaker_types():
+def load_speaker_types(
+    tables_dir: str = "tables",
+    reference_dir: str = "reference",
+) -> dict[str, tuple[str, str]]:
     """Classify every speaker, preferring the game's own roster table.
 
     Script-only speakers are not necessarily unknown -- many are playable
     characters who simply never speak in the config dialogue tables, so the
     roster must be consulted directly rather than only the earlier sheet.
     """
-    out = {}
+    out: dict[str, tuple[str, str]] = {}
     # 1) the game's own roster (authoritative)
-    p = os.path.join("tables", "character.json")
+    p = os.path.join(tables_dir, "character.json")
     if os.path.exists(p):
-        d = json.load(open(p, encoding="utf-8"))
+        with open(p, encoding="utf-8") as f:
+            d = json.load(f)
         for x in d:
             if isinstance(x, list) and x and isinstance(x[0], list):
                 for r in x:
@@ -63,7 +72,7 @@ def load_speaker_types():
                             out[n] = ("可玩角色", str(r[0]))
                 break
     # 2) research / id bindings from the earlier sheet (do not overwrite roster)
-    p2 = os.path.join("reference", "说话人对应表.tsv")
+    p2 = os.path.join(reference_dir, "说话人对应表.tsv")
     if os.path.exists(p2):
         with open(p2, encoding="utf-8") as f:
             head = f.readline().rstrip("\n").split("\t")
@@ -76,17 +85,30 @@ def load_speaker_types():
     return out
 
 
-def main():
-    recs = [json.loads(l) for l in open(os.path.join("story", "剧情脚本.jsonl"),
-                                        encoding="utf-8")]
-    types = load_speaker_types()
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Build character chronology (角色时间线.csv) and summary (角色总表.csv) tables.",
+    )
+    parser.add_argument("--story", default=os.path.join("story", "剧情脚本.jsonl"),
+                        help="Story scripts JSONL input (default: story/剧情脚本.jsonl)")
+    parser.add_argument("--tables", default="tables", help="Tables directory (default: tables)")
+    parser.add_argument("--reference", default="reference", help="Reference directory (default: reference)")
+    parser.add_argument("--out-dir", default=".", help="Output directory for CSV files (default: .)")
+    return parser.parse_args(argv)
 
-    scripts = {}
+
+def main(argv: Sequence[str] | None = None) -> None:
+    args = parse_args(argv)
+    with open(args.story, encoding="utf-8") as f:
+        recs = [json.loads(l) for l in f]
+    types = load_speaker_types(args.tables, args.reference)
+
+    scripts: dict[str, str] = {}
     for r in recs:
         scripts.setdefault(r["script"], r["title"])
 
     # ---- 角色时间线.csv ----
-    per = collections.defaultdict(lambda: collections.Counter())
+    per: dict[tuple[str, str], collections.Counter[str]] = collections.defaultdict(collections.Counter)
     for r in recs:
         spk = r["speaker"]
         if not spk:
@@ -97,7 +119,7 @@ def main():
         else:
             per[(spk, r["script"])]["dial"] += 1
 
-    rows = []
+    rows: list[dict[str, Any]] = []
     for (spk, sid), c in per.items():
         title = scripts.get(sid, "")
         cat, chno, ver, key = classify(title)
@@ -115,9 +137,11 @@ def main():
         r["序号"] = i
         del r["_key"]
 
+    os.makedirs(args.out_dir, exist_ok=True)
     cols = ["序号", "角色", "角色编号", "说话人类型", "归类", "主线章节", "版本",
             "脚本ID", "脚本标题", "台词数", "对白数", "旁白数"]
-    with open("角色时间线.csv", "w", encoding="utf-8-sig", newline="") as f:
+    timeline_path = os.path.join(args.out_dir, "角色时间线.csv")
+    with open(timeline_path, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols)
         w.writeheader()
         w.writerows(rows)
@@ -126,8 +150,9 @@ def main():
           f"脚本 {len({r['脚本ID'] for r in rows})} 个")
 
     # ---- 角色总表.csv ----
-    tot = collections.defaultdict(lambda: dict(all=0, dial=0, narr=0,
-                                               scripts=set(), works=collections.Counter()))
+    tot: dict[str, dict[str, Any]] = collections.defaultdict(
+        lambda: dict(all=0, dial=0, narr=0, scripts=set(), works=collections.Counter())
+    )
     for r in rows:
         t = tot[r["角色"]]
         t["all"] += r["台词数"]
@@ -136,7 +161,7 @@ def main():
         t["scripts"].add(r["脚本ID"])
         t["works"][r["归类"]] += 1
 
-    out = []
+    out: list[dict[str, Any]] = []
     for spk, t in tot.items():
         typ, rid = types.get(spk, ("脚本内角色", ""))
         ss = sorted(t["scripts"])
@@ -149,8 +174,16 @@ def main():
                         其它出场=t["works"].get("其它", 0),
                         最小编号脚本=first, 最大编号脚本=last))
     out.sort(key=lambda r: -r["总台词数"])
-    cols2 = list(out[0].keys())
-    with open("角色总表.csv", "w", encoding="utf-8-sig", newline="") as f:
+    cols2 = (
+        list(out[0].keys())
+        if out
+        else [
+            "角色", "角色编号", "说话人类型", "总台词数", "对白数", "旁白数",
+            "出场脚本数", "主线出场", "活动出场", "其它出场", "最小编号脚本", "最大编号脚本",
+        ]
+    )
+    summary_path = os.path.join(args.out_dir, "角色总表.csv")
+    with open(summary_path, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols2)
         w.writeheader()
         w.writerows(out)

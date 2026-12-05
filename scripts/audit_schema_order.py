@@ -9,42 +9,52 @@
 运行：python scripts/audit_schema_order.py
 退出码：0 表示未发现顺序错位；1 表示发现错位（即当前 schema 不可信）
 """
+from __future__ import annotations
 
+import argparse
+import glob
 import json
 import os
-import re
 import sys
+from collections.abc import Sequence
+from typing import Any
 
-sys.stdout.reconfigure(encoding="utf-8")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _paths import CJK_RE, configure_utf8_stdout  # noqa: E402
+
+configure_utf8_stdout()
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCHEMA = os.path.join(ROOT, "reference", "表字段名.json")
 
-CJK = re.compile("[" + chr(0x4E00) + "-" + chr(0x9FFF) + "]")
+CJK = CJK_RE
 
 
-def load_schema():
-    return json.load(open(SCHEMA, encoding="utf-8"))
+def load_schema(schema_path: str = SCHEMA) -> dict[str, Any]:
+    with open(schema_path, encoding="utf-8") as f:
+        return json.load(f)
 
 
-def ids_of(sch, table):
+def ids_of(sch: dict[str, Any], table: str) -> list[str]:
     entry = sch.get("lua_" + table) or sch.get(table)
     inner = (entry or {}).get("identifiers", [])
     return inner[2:] if len(inner) > 2 else []
 
 
-def rows_of(table):
-    p = os.path.join(ROOT, "tables", "%s.json" % table)
+def rows_of(table: str, tables_dir: str | None = None) -> list[list[Any]] | None:
+    base = tables_dir if tables_dir is not None else os.path.join(ROOT, "tables")
+    p = os.path.join(base, "%s.json" % table)
     if not os.path.exists(p):
         return None
-    return json.load(open(p, encoding="utf-8"))[1]
+    with open(p, encoding="utf-8") as f:
+        return json.load(f)[1]
 
 
-def column_profile(rows, limit=None):
+def column_profile(rows: Sequence[Sequence[Any]], limit: int | None = None) -> list[str]:
     """给每列打一个粗略的类型/内容标签，用于锚点比对。"""
     sample = rows if limit is None else rows[:limit]
     ncol = max((len(r) for r in sample), default=0)
-    prof = []
+    prof: list[str] = []
     for j in range(ncol):
         vals = [r[j] for r in sample if j < len(r)]
         if not vals:
@@ -66,16 +76,30 @@ def column_profile(rows, limit=None):
     return prof
 
 
-def main():
-    sch = load_schema()
-    print("字段名文件: %s（%d 张表）\n" % (os.path.basename(SCHEMA), len(sch)))
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Audit whether reference/表字段名.json field names align with table column order.",
+    )
+    parser.add_argument("--schema", default=SCHEMA, help=f"Schema JSON file (default: {SCHEMA})")
+    parser.add_argument("--tables", default=os.path.join(ROOT, "tables"),
+                        help=f"Tables directory (default: {os.path.join(ROOT, 'tables')})")
+    return parser.parse_args(argv)
 
-    failures = []
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = parse_args(argv)
+    schema_path = args.schema
+    tables_dir = args.tables
+
+    sch = load_schema(schema_path)
+    print("字段名文件: %s（%d 张表）\n" % (os.path.basename(schema_path), len(sch)))
+
+    failures: list[str] = []
 
     # --- 检查 1：字符型字段名是否指向字符型列 ---
     print("=== 检查 1：nameEng 类字段 vs 数据里的英文名列 ===")
     for table, field in [("character", "nameEng"), ("equip", "name_en")]:
-        rows = rows_of(table)
+        rows = rows_of(table, tables_dir)
         if rows is None:
             continue
         ids = ids_of(sch, table)
@@ -97,16 +121,15 @@ def main():
 
     # --- 检查 2：数量一致率（顺序未知，但先看集合是否完整）---
     print("\n=== 检查 2：字段名数量 vs 数据列数（全库）===")
-    import glob
     same = diff = noschema = 0
-    for f in glob.glob(os.path.join(ROOT, "tables", "*.json")):
+    for f in glob.glob(os.path.join(tables_dir, "*.json")):
         t = os.path.basename(f)[:-5]
         ids = ids_of(sch, t)
         if not ids:
             noschema += 1
             continue
-        rows = rows_of(t)
-        ncol = max((len(r) for r in rows), default=0)
+        rows = rows_of(t, tables_dir)
+        ncol = max((len(r) for r in (rows or [])), default=0)
         if len(ids) == ncol:
             same += 1
         else:
@@ -117,13 +140,13 @@ def main():
 
     # --- 检查 3：布尔语义字段是否真的指向布尔列 ---
     print("\n=== 检查 3：布尔字段 noAutoFight 是否指向 0/1 列 ===")
-    rows = rows_of("battle")
+    rows = rows_of("battle", tables_dir)
     ids = ids_of(sch, "battle")
     if rows and "noAutoFight" in ids:
         pos = ids.index("noAutoFight")
         vals = sorted({str(r[pos])[:12] for r in rows if pos < len(r)})
         print("  battle.noAutoFight 位于 ids[%d]，该列取值: %s" % (pos, vals[:6]))
-        bool_cols = []
+        bool_cols: list[int] = []
         ncol = max(len(r) for r in rows)
         for j in range(ncol):
             s = {str(r[j]) for r in rows if j < len(r)}

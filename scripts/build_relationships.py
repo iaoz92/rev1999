@@ -9,26 +9,29 @@ Outputs
   reference/人物关系共现.tsv        character_a / character_b / shared_scenes
   reference/角色出场统计.tsv        appearances per verified character
 """
+from __future__ import annotations
+
+import argparse
+import collections
 import json
 import os
-import re
 import sys
-import io
-import collections
+from collections.abc import Sequence
 
-try:
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-except Exception:
-    pass
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _paths import CJK_RE, configure_utf8_stdout  # noqa: E402
+
+configure_utf8_stdout()
 
 OUT = "reference"
-CJK = re.compile(r"[\u4e00-\u9fff]")
+CJK = CJK_RE
 
 
-def roster():
-    m = {}
+def roster(character_path: str = "tables/character.json") -> dict[str, int]:
+    m: dict[str, int] = {}
     try:
-        d = json.load(open("tables/character.json", encoding="utf-8"))
+        with open(character_path, encoding="utf-8") as f:
+            d = json.load(f)
     except Exception:
         return m
     rows = None
@@ -44,13 +47,27 @@ def roster():
     return m
 
 
-def main():
-    names = roster()
-    scenes = collections.defaultdict(set)          # scene -> {speaker}
-    per_char_scenes = collections.Counter()        # speaker -> scene count
-    per_char_lines = collections.Counter()         # speaker -> line count
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Build roster-verified character co-occurrence and appearance TSVs.",
+    )
+    parser.add_argument("--character", default="tables/character.json",
+                        help="Character roster JSON (default: tables/character.json)")
+    parser.add_argument("--dialogues", default="story/对话数据.jsonl",
+                        help="Dialogue JSONL input (default: story/对话数据.jsonl)")
+    parser.add_argument("--out", default=OUT, help=f"Output directory (default: {OUT})")
+    return parser.parse_args(argv)
 
-    with open("story/对话数据.jsonl", encoding="utf-8") as f:
+
+def main(argv: Sequence[str] | None = None) -> None:
+    args = parse_args(argv)
+    out_dir = args.out
+    names = roster(args.character)
+    scenes: dict[tuple[str, object], set[str]] = collections.defaultdict(set)          # scene -> {speaker}
+    per_char_scenes: collections.Counter[str] = collections.Counter()                  # speaker -> scene count
+    per_char_lines: collections.Counter[str] = collections.Counter()                   # speaker -> line count
+
+    with open(args.dialogues, encoding="utf-8") as f:
         for line in f:
             r = json.loads(line)
             spk = r["speaker_resolved"] or r["speaker"]
@@ -59,7 +76,7 @@ def main():
                 scenes[key].add(spk)
                 per_char_lines[spk] += 1
 
-    pair = collections.Counter()
+    pair: collections.Counter[tuple[str, str]] = collections.Counter()
     for key, spk in scenes.items():
         s = sorted(spk)
         for i in range(len(s)):
@@ -68,12 +85,13 @@ def main():
         for name in s:
             per_char_scenes[name] += 1
 
-    with open(os.path.join(OUT, "人物关系共现.tsv"), "w", encoding="utf-8") as f:
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "人物关系共现.tsv"), "w", encoding="utf-8") as f:
         f.write("character_a\tid_a\tcharacter_b\tid_b\tshared_scenes\n")
         for (a, b), n in pair.most_common():
             f.write(f"{a}\t{names[a]}\t{b}\t{names[b]}\t{n}\n")
 
-    with open(os.path.join(OUT, "角色出场统计.tsv"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "角色出场统计.tsv"), "w", encoding="utf-8") as f:
         f.write("character\tid\tscenes\tlines\n")
         for name, c in per_char_scenes.most_common():
             f.write(f"{name}\t{names[name]}\t{c}\t{per_char_lines[name]}\n")

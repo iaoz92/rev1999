@@ -6,6 +6,7 @@ tools/
 # scripts/_paths.py 的默认暂存与媒体目录（提取过程中生成，可从设备重新拉取）
 _stage/
 _media/
+decrypted_configs/
 bundles/
 luabytes/
 

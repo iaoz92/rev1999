@@ -4,25 +4,32 @@ Some tables store a Chinese string and its English counterpart in the same row
 (duplicated columns), which is real English story text shipped in the CN build.
 This scans every table for rows holding both, and exports the English side.
 """
+from __future__ import annotations
+
+import argparse
 import json
 import os
 import re
 import sys
-import io
-import collections
+from collections.abc import Sequence
+from typing import Any
 
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _paths import CJK_RE, configure_utf8_stdout  # noqa: E402
+
+configure_utf8_stdout()
 
 TABLES = "tables"
 OUT = "out"
-CJK = re.compile(r"[\u4e00-\u9fff]")
+CJK = CJK_RE
 LATIN_WORD = re.compile(r"[A-Za-z]{3,}")
 TAG = re.compile(r"<[^>]{1,40}>")
 
 
-def rows_of(name):
+def rows_of(name: str, tables_dir: str = TABLES) -> list[list[Any]]:
     try:
-        d = json.load(open(os.path.join(TABLES, name + ".json"), encoding="utf-8"))
+        with open(os.path.join(tables_dir, name + ".json"), encoding="utf-8") as f:
+            d = json.load(f)
     except Exception:
         return []
     if isinstance(d, list):
@@ -32,11 +39,11 @@ def rows_of(name):
     return []
 
 
-def strip_tags(s):
+def strip_tags(s: str) -> str:
     return re.sub(r"\s+", " ", TAG.sub("", s)).strip()
 
 
-def is_en_prose(s):
+def is_en_prose(s: Any) -> bool:
     """Real English prose: sentence-like, not an asset id or tag soup."""
     if not isinstance(s, str) or CJK.search(s):
         return False
@@ -63,18 +70,31 @@ def is_en_prose(s):
     return True
 
 
-def is_cn_prose(s):
+def is_cn_prose(s: Any) -> bool:
     return isinstance(s, str) and len(CJK.findall(s)) >= 6
 
 
-def main():
-    os.makedirs(OUT, exist_ok=True)
-    names = sorted(f[:-5] for f in os.listdir(TABLES) if f.endswith(".json"))
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Scan config tables for embedded English prose and export matches.",
+    )
+    parser.add_argument("--tables", default=TABLES, help=f"Tables directory (default: {TABLES})")
+    parser.add_argument("--out", default=OUT, help=f"Output directory (default: {OUT})")
+    return parser.parse_args(argv)
 
-    hits = []
-    en_only_tables = []
+
+def main(argv: Sequence[str] | None = None) -> None:
+    args = parse_args(argv)
+    tables_dir = args.tables
+    out_dir = args.out
+
+    os.makedirs(out_dir, exist_ok=True)
+    names = sorted(f[:-5] for f in os.listdir(tables_dir) if f.endswith(".json"))
+
+    hits: list[tuple[int, int, int, int, str]] = []
+    en_only_tables: list[str] = []
     for n in names:
-        rr = rows_of(n)
+        rr = rows_of(n, tables_dir)
         if len(rr) < 3:
             continue
         ncol = max(len(r) for r in rr)
@@ -99,9 +119,9 @@ def main():
 
     # export English prose found anywhere
     total = 0
-    with open(os.path.join(OUT, "english_text_found.jsonl"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "english_text_found.jsonl"), "w", encoding="utf-8") as f:
         for e, c, tot, ncol, n in hits:
-            for ri, r in enumerate(rows_of(n)):
+            for ri, r in enumerate(rows_of(n, tables_dir)):
                 for ci, v in enumerate(r):
                     if is_en_prose(v):
                         f.write(json.dumps({
@@ -111,7 +131,7 @@ def main():
                         total += 1
     print("english prose entries exported:", total)
 
-    with open(os.path.join(OUT, "english_tables_report.tsv"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "english_tables_report.tsv"), "w", encoding="utf-8") as f:
         f.write("table\ten_rows\tcn_rows\trows\tcols\n")
         for e, c, tot, ncol, n in hits:
             f.write(f"{n}\t{e}\t{c}\t{tot}\t{ncol}\n")

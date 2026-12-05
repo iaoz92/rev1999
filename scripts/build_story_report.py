@@ -10,35 +10,71 @@ Where the data cannot connect two things, the report says so instead of
 inventing a link.  Activity stories and unconnectable side content are listed
 and then left alone, as requested.
 """
+from __future__ import annotations
+
+import argparse
+import collections
 import json
 import os
-import re
 import sys
-import io
-import collections
+from typing import Any
 
-try:
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-except Exception:
-    pass
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+from _paths import configure_utf8_stdout  # noqa: E402
+import build_review as br  # noqa: E402
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import build_review as br
+configure_utf8_stdout()
 
 OUT = "剧情与人物关系.md"
 ORDINALS = {"1ST", "2ND", "3RD", "4TH", "5TH", "6TH", "7TH", "8TH",
             "9TH", "10TH", "11TH", "12TH"}
 
 
-def main():
-    recs = [json.loads(l) for l in open("story/对话数据.jsonl", encoding="utf-8")]
-    heroes = br.build_hero_map()
-    groups, by_ep = br.build_element_map()
-    chapters = br.build_chapters()
-    ch_rows = br.rows_of("chapter")
-    ep_rows = br.rows_of("episode")
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    ap = argparse.ArgumentParser(
+        description="Build the plot and character-relationship Markdown report."
+    )
+    ap.add_argument(
+        "--tables",
+        default=br.TABLES,
+        help=f"Directory containing split table JSON files (default: {br.TABLES})",
+    )
+    ap.add_argument(
+        "--story",
+        default=br.STORY,
+        help=f"Directory containing 对话数据.jsonl (default: {br.STORY})",
+    )
+    ap.add_argument(
+        "--reference",
+        default="reference",
+        help="Directory containing 说话人对应表.tsv (default: reference)",
+    )
+    ap.add_argument(
+        "--out",
+        default=OUT,
+        help=f"Output Markdown report path (default: {OUT})",
+    )
+    return ap.parse_args(argv)
 
-    chap_info = {}
+
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
+    tables_dir = args.tables
+    story_dir = args.story
+    ref_dir = args.reference
+    out_path = args.out
+
+    with open(os.path.join(story_dir, "对话数据.jsonl"), encoding="utf-8") as fh:
+        recs = [json.loads(l) for l in fh]
+    heroes = br.build_hero_map(tables_dir)
+    groups, by_ep = br.build_element_map(tables_dir)
+    chapters = br.build_chapters(tables_dir)
+    ch_rows = br.rows_of("chapter", tables_dir)
+    ep_rows = br.rows_of("episode", tables_dir)
+
+    chap_info: dict[int, dict[str, str]] = {}
     for r in ch_rows:
         if len(r) > 5 and isinstance(r[0], int):
             chap_info[r[0]] = dict(
@@ -47,7 +83,7 @@ def main():
                 tag=br.clean(r[4]) if isinstance(r[4], str) else "",
                 desc=br.clean(r[6]) if len(r) > 6 and isinstance(r[6], str) else "")
 
-    by_chap = collections.defaultdict(list)
+    by_chap: dict[int, list[dict[str, Any]]] = collections.defaultdict(list)
     for r in ep_rows:
         if len(r) < 6 or not isinstance(r[0], int) or not isinstance(r[1], int):
             continue
@@ -60,8 +96,8 @@ def main():
     # appellations ("镇民", "老者") and unnamed story NPCs describe a slot in a
     # scene rather than a person, so they must not enter the relationship graph.
     CHAR_TYPES = {"可玩角色", "编号角色", "已判定"}
-    char_names = set()
-    sheet = os.path.join("reference", "说话人对应表.tsv")
+    char_names: set[str] = set()
+    sheet = os.path.join(ref_dir, "说话人对应表.tsv")
     if os.path.exists(sheet):
         with open(sheet, encoding="utf-8") as fh:
             head = fh.readline().rstrip("\n").split("\t")
@@ -71,15 +107,15 @@ def main():
                     char_names.add(c["说话人"])
     print("characters admitted to the relationship graph:", len(char_names))
 
-    def who(r):
+    def who(r: dict[str, Any]) -> str:
         n = r["speaker_resolved"] or r["speaker"]
         if not n or n not in char_names:
             return ""
         return n
 
-    scene_chars = collections.defaultdict(set)
-    line_of = collections.Counter()
-    scene_of = collections.defaultdict(set)
+    scene_chars: dict[tuple[str, Any], set[str]] = collections.defaultdict(set)
+    line_of: collections.Counter[str] = collections.Counter()
+    scene_of: dict[str, set[tuple[str, Any]]] = collections.defaultdict(set)
     for r in recs:
         n = who(r)
         if not n:
@@ -89,7 +125,7 @@ def main():
         line_of[n] += 1
         scene_of[n].add(key)
 
-    pair = collections.Counter()
+    pair: collections.Counter[tuple[str, str]] = collections.Counter()
     for key, names in scene_chars.items():
         s = sorted(names)
         for i in range(len(s)):
@@ -101,16 +137,16 @@ def main():
     main_ids = sorted(cid for cid, i in chap_info.items()
                       if 100 <= cid <= 199 and i["tag"] in ORDINALS)
     # speakers per chapter, via chapter_map_element_dialog groups
-    elem_ep = {}
+    elem_ep: dict[int, int] = {}
     for g, e in groups.items():
         if e.get("episode"):
             elem_ep[g] = e["episode"]
-    ep_chap = {}
+    ep_chap: dict[int, int] = {}
     for r in ep_rows:
         if len(r) > 1 and isinstance(r[0], int) and isinstance(r[1], int):
             ep_chap[r[0]] = r[1]
 
-    chap_speakers = collections.defaultdict(collections.Counter)
+    chap_speakers: dict[int, collections.Counter[str]] = collections.defaultdict(collections.Counter)
     for r in recs:
         n = who(r)
         if not n or r["table"] != "chapter_map_element_dialog":
@@ -120,7 +156,7 @@ def main():
         if cid in main_ids:
             chap_speakers[cid][n] += 1
 
-    hero_chars = collections.defaultdict(collections.Counter)
+    hero_chars: dict[str, collections.Counter[str]] = collections.defaultdict(collections.Counter)
     for r in recs:
         if r["table"] != "hero_story_plot":
             continue
@@ -129,7 +165,7 @@ def main():
         if h and n:
             hero_chars[h][n] += 1
 
-    with open(OUT, "w", encoding="utf-8") as f:
+    with open(out_path, "w", encoding="utf-8") as f:
         f.write("# 剧情与人物关系\n\n")
         f.write("本文内容全部取自游戏自身数据：章节表、剧集表（含官方梗概）、"
                 "场景标题、已核实的说话人。\n")
@@ -195,7 +231,7 @@ def main():
         f.write("## 二、角色个人剧情（各自独立成篇）\n\n")
         f.write("`hero_story_plot_group` 给出每篇的标题、地点与主角；"
                 "主角名由 `{roleName}` 解析确定。\n\n")
-        by_hero = collections.defaultdict(list)
+        by_hero: dict[str, list[tuple[int, dict[str, str]]]] = collections.defaultdict(list)
         for g, h in heroes.items():
             by_hero[h["hero"]].append((g, h))
         f.write("| 主角 | 幕数 | 篇目 | 地点 | 台词数 |\n|---|---|---|---|---|\n")
@@ -231,7 +267,7 @@ def main():
 
         # ------------------------------------------------------- hearsay
         f.write("## 四、第三扇门\n\n")
-        eh = collections.defaultdict(list)
+        eh: dict[int, list[dict[str, Any]]] = collections.defaultdict(list)
         for r in recs:
             if r["table"] == "explore_dialogue":
                 eh[(r["group"] or 0) // 1000].append(r)
@@ -251,7 +287,7 @@ def main():
         f.write("3. **共现 ≠ 剧情关系**：同场出现只说明两人在同一段剧情里登场。\n")
         f.write("4. **泛称与具名 NPC**（`镇民`、`老者`、`穆勒` 等）未计入关系。\n")
         f.write("5. 活动剧情与系统玩法章节**不串联**，已在第〇节列明。\n")
-    print("wrote", OUT)
+    print("wrote", out_path)
 
 
 if __name__ == "__main__":

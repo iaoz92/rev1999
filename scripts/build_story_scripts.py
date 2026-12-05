@@ -17,32 +17,33 @@ Outputs
   story/剧情脚本全文.txt       readable Chinese script, in play order
   story/英文剧情脚本.jsonl    every line that has English, with its speaker
 """
+from __future__ import annotations
+
+import argparse
+import collections
 import json
 import os
-import re
 import sys
-import collections
-
-try:
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-except Exception:
-    pass
+from collections.abc import Sequence
+from typing import Any
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _paths import STORY_RAW, STORY_DIR  # noqa: E402
+from _paths import CJK_RE, STORY_DIR, STORY_RAW, configure_utf8_stdout  # noqa: E402
+
+configure_utf8_stdout()
 
 RAW = str(STORY_RAW)
-CJK = re.compile(r"[\u4e00-\u9fff]")
+CJK = CJK_RE
 STORY = str(STORY_DIR)
 LANGS = ["zh", "zh_tw", "en", "ko", "ja", "", "", ""]
 
 
-def is_slots(v):
+def is_slots(v: Any) -> bool:
     """The schema stores every localised field as exactly 8 string slots."""
     return isinstance(v, list) and len(v) == 8 and all(isinstance(x, str) for x in v)
 
 
-def find_dialogues(node, out):
+def find_dialogues(node: Any, out: list[dict[str, Any]]) -> None:
     """Depth-first search for the dialogue-entry shape.
 
     The shape test must be strict: a plain list of steps also happens to have
@@ -76,22 +77,36 @@ def find_dialogues(node, out):
         find_dialogues(v, out)
 
 
-def main():
-    os.makedirs(STORY, exist_ok=True)
-    files = sorted(os.listdir(RAW))
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Extract story script JSONL and readable Chinese full text from raw TextAssets.",
+    )
+    parser.add_argument("--raw", default=RAW, help=f"Raw story JSON directory (default: {RAW})")
+    parser.add_argument("--out", default=STORY, help=f"Output story directory (default: {STORY})")
+    return parser.parse_args(argv)
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    args = parse_args(argv)
+    raw_dir = args.raw
+    story_dir = args.out
+
+    os.makedirs(story_dir, exist_ok=True)
+    files = sorted(os.listdir(raw_dir))
     print(f"scripts: {len(files)}")
 
-    records = []
-    stats = collections.Counter()
+    records: list[dict[str, Any]] = []
+    stats: collections.Counter[str] = collections.Counter()
     for fn in files:
         sid = fn[:-5]
         try:
-            d = json.loads(open(os.path.join(RAW, fn), encoding="utf-8-sig").read())
+            with open(os.path.join(raw_dir, fn), encoding="utf-8-sig") as f:
+                d = json.loads(f.read())
         except Exception:
             stats["解析失败"] += 1
             continue
         title = d[0] if isinstance(d, list) and d and isinstance(d[0], str) else ""
-        entries = []
+        entries: list[dict[str, Any]] = []
         find_dialogues(d, entries)
         if not entries:
             stats["无对白"] += 1
@@ -111,17 +126,17 @@ def main():
 
     keys = ["script", "title", "step", "narration", "speaker", "speaker_en", "audio",
             "zh", "zh_tw", "en", "ko", "ja", "avatar"]
-    with open(os.path.join(STORY, "剧情脚本.jsonl"), "w", encoding="utf-8") as f:
+    with open(os.path.join(story_dir, "剧情脚本.jsonl"), "w", encoding="utf-8") as f:
         for r in records:
             f.write(json.dumps({k: r.get(k, "") for k in keys},
                                ensure_ascii=False) + "\n")
     print("wrote story/剧情脚本.jsonl")
 
     # readable Chinese script, grouped by script, in the order found
-    by_script = collections.OrderedDict()
+    by_script: collections.OrderedDict[tuple[str, str], list[dict[str, Any]]] = collections.OrderedDict()
     for r in records:
         by_script.setdefault((r["script"], r["title"]), []).append(r)
-    with open(os.path.join(STORY, "剧情脚本全文.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(story_dir, "剧情脚本全文.txt"), "w", encoding="utf-8") as f:
         f.write("# 剧情演出脚本（中文）\n")
         f.write("# 来源：客户端 bundles 内的 json_story_step_* 脚本，配置表里没有这部分。\n")
         f.write("# 说话人取自脚本自身的字段；未标注者按旁白输出。\n\n")
@@ -136,7 +151,7 @@ def main():
                     f.write(f"  {r['zh']}\n")
     print("wrote story/剧情脚本全文.txt")
 
-    with open(os.path.join(STORY, "英文剧情脚本.jsonl"), "w", encoding="utf-8") as f:
+    with open(os.path.join(story_dir, "英文剧情脚本.jsonl"), "w", encoding="utf-8") as f:
         for r in records:
             if r["en"].strip():
                 f.write(json.dumps({k: r.get(k, "") for k in keys},
