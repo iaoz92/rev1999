@@ -113,7 +113,7 @@
    20002,
    "AddExPoint",
    "buff/buff_nuqizengjia",
-   "",
+   "mountroot",
    410000022,
    0,
    ""
@@ -3685,8 +3685,8 @@
   [
    60310,
    "LostLife",
-   "buff/buff_podun_2",
-   "mountmiddle",
+   "",
+   "",
    0,
    0,
    ""
@@ -4018,6 +4018,114 @@
   [
    60337,
    "SkillRateAttrByTargetBuffType",
+   "",
+   "",
+   0,
+   0,
+   ""
+  ],
+  [
+   60340,
+   "CreateQTEEnergy",
+   "",
+   "",
+   0,
+   0,
+   ""
+  ],
+  [
+   60341,
+   "DescendRitualAddProgress",
+   "",
+   "",
+   0,
+   0,
+   ""
+  ],
+  [
+   60342,
+   "ConsumeBuffLayerAddHeatScale",
+   "",
+   "",
+   0,
+   0,
+   ""
+  ],
+  [
+   60343,
+   "ReplaceQTESkill",
+   "",
+   "",
+   0,
+   0,
+   ""
+  ],
+  [
+   60344,
+   "SkillRateUpByQTEActionCount",
+   "",
+   "",
+   0,
+   0,
+   ""
+  ],
+  [
+   60345,
+   "LostLife",
+   "",
+   "",
+   0,
+   0,
+   ""
+  ],
+  [
+   60346,
+   "AddClue",
+   "",
+   "",
+   0,
+   0,
+   ""
+  ],
+  [
+   60347,
+   "ClueToPower",
+   "",
+   "",
+   0,
+   0,
+   ""
+  ],
+  [
+   60348,
+   "AddClueExPoint",
+   "",
+   "",
+   0,
+   0,
+   ""
+  ],
+  [
+   60349,
+   "DelClueExPoint",
+   "",
+   "",
+   0,
+   0,
+   ""
+  ],
+  [
+   60350,
+   "MoveTowardTarget",
+   "",
+   "",
+   0,
+   0,
+   ""
+  ],
+  [
+   60351,
+   "ShieldOriginDamage",
    "",
    "",
    0,

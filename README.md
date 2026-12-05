@@ -2,24 +2,25 @@
   <b>简体中文</b> · <a href="README.en.md">English</a>
 </p>
 
-> **状态**　覆盖国服 **3.9.0**（2026-09-11 提取，最后一轮文本加工 2026-09-26）。
+> **状态**　覆盖国服 **4.0.0**（versionCode 170，2026-12-05 提取，最后一轮文本加工 2026-12-05）。
+> 上一版 3.9.0 的完整档案保留在标签 `v3.9.0`。
 > 客户端出新版本后要重跑一遍流程，见[第十二节](#十二更新到新版本)。
 > **授权**　代码 MIT，整理成果 CC BY-NC 4.0，游戏原文版权归 Bluepoch Co., Ltd. —— 见 [DATA-LICENSE.md](DATA-LICENSE.md)。
 
-# 重返未来：1999 · 剧情文本档案（国服 3.9.0）
+# 重返未来：1999 · 剧情文本档案（国服 4.0.0）
 
 <div align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-  <img alt="重返未来：1999 剧情文本提取成果 —— 142,869 条演出台词 / 2,266 个剧本 / 1,885 张配置表 / 1,707 个说话人" src="assets/hero.svg" width="880">
+  <img alt="重返未来：1999 剧情文本提取成果 —— 152,086 条演出台词 / 2,402 个剧本 / 2,005 张配置表 / 1,790 个说话人" src="assets/hero.svg" width="880">
 </picture>
 
 <br>
 
-<img alt="版本 3.9.0" src="https://img.shields.io/badge/GAME-3.9.0-D9A441?style=flat-square&labelColor=191713">
-<img alt="演出台词 142,869 条" src="https://img.shields.io/badge/LINES-142%2C869-D9A441?style=flat-square&labelColor=191713">
-<img alt="剧本 2,266 个" src="https://img.shields.io/badge/SCRIPTS-2%2C266-D9A441?style=flat-square&labelColor=191713">
-<img alt="配置表 1,885 张" src="https://img.shields.io/badge/TABLES-1%2C885-D9A441?style=flat-square&labelColor=191713">
+<img alt="版本 4.0.0" src="https://img.shields.io/badge/GAME-4.0.0-D9A441?style=flat-square&labelColor=191713">
+<img alt="演出台词 152,086 条" src="https://img.shields.io/badge/LINES-142%2C869-D9A441?style=flat-square&labelColor=191713">
+<img alt="剧本 2,402 个" src="https://img.shields.io/badge/SCRIPTS-2%2C266-D9A441?style=flat-square&labelColor=191713">
+<img alt="配置表 2,005 张" src="https://img.shields.io/badge/TABLES-1%2C885-D9A441?style=flat-square&labelColor=191713">
 <img alt="加密链 3 条全部破解" src="https://img.shields.io/badge/ENCRYPTION-3%2F3%20CRACKED-D9A441?style=flat-square&labelColor=191713">
 </div>
 
@@ -27,8 +28,8 @@
 全流程有脚本可复现。目的只有一个：**把剧情文本完整拿出来，用来梳理剧情线与人物关系**。
 
 - 游戏包名：`com.shenlan.m.reverse1999`（国服）
-- 版本：3.9.0（versionCode 160）
-- 提取日期：2026-09-11
+- 版本：4.0.0（versionCode 170）
+- 提取日期：2026-12-05
 
 > **仅限个人研究与剧情分析。** 游戏版权归 Bluepoch Co., Ltd. 所有，本仓库不包含任何游戏原始资源文件。
 
@@ -38,16 +39,16 @@
 
 | 类别 | 内容 | 数量 |
 |---|---|---|
-| **剧情** | 演出脚本台词（**配置表里没有的部分**） | **142,869 条** |
-| | ├ 对白 / 旁白 | 68,299 / 74,570 |
-| | └ 剧本 | 2,266 个 |
-| | 配置表侧对话记录 | 19,187 条 |
-| **多语言** | 日文 / 英文 / 韩文 / 繁体中文 | 8,848 / 6,208 / 3,738 / 3,563 |
-| **配置表** | 表 / 行 / 汉字 | 1,885 张 / 442,756 行 / 约 451 万字 |
-| **角色** | 说话人（去重后） | 1,707 个 |
-| | 其中可玩角色 | 123 个 |
-| **考据** | 角色档案 / 世界文献 / 语音台词等 | 9 份 / 3.8 MB |
-| **版本跨度** | 脚本标题可归类的版本 | 1.1 – 3.9，共 28 个 |
+| **剧情** | 演出脚本台词（**配置表里没有的部分**） | **152,086 条** |
+| | ├ 对白 / 旁白 | 73,348 / 78,738 |
+| | └ 剧本 | 2,402 个 |
+| | 配置表侧对话记录 | 19,936 条 |
+| **多语言** | 日文 / 英文 / 韩文 / 繁体中文 | 8,848 / 6,249 / 3,738 / 3,563 |
+| **配置表** | 表 / 行 / 汉字 | 2,005 张 / 455,758 行 / 约 466 万字 |
+| **角色** | 说话人（去重后） | 1,790 个 |
+| | 其中可玩角色 | 125 个 |
+| **考据** | 角色档案 / 世界文献 / 语音台词等 | 9 份 / 4.2 MB |
+| **版本跨度** | 脚本标题可归类的版本 | 1.1 – 4.1，共 30 个 |
 
 数字口径写在 `scripts/build_assets.py` 里，跑一遍即可复算，详见文末「复现步骤」。
 
@@ -120,21 +121,21 @@ rev1999/
 ├─ assets/                      图表 SVG（中文 / 英文 × 浅色 / 深色）
 │   └─ social-preview.png       社交预览卡 1280×640（在仓库 Settings → Social preview 上传）
 ├─ 考据/                        剧情语料之外的文本（约 3.8 MB）
-│   ├─ 角色档案.txt               1,462 条「藏品卡」形式的角色设定
-│   ├─ 角色语音台词.txt           7,054 条，按 136 个角色分组
+│   ├─ 角色档案.txt               1,507 条「藏品卡」形式的角色设定
+│   ├─ 角色语音台词.txt           7,351 条，按 139 个角色分组
 │   ├─ 世界文献.txt               320 篇报纸 / 广告 / 公告 / 书信
 │   ├─ 活动散文与事件梗概.txt      747 条
-│   ├─ 签到词条.txt               1,279 条世界观小知识
-│   ├─ 道具志.txt                 782 件道具的用途与风味文本
-│   ├─ 游戏内信件.txt             365 封
-│   ├─ 时装描述.txt               317 套
+│   ├─ 签到词条.txt               1,371 条世界观小知识
+│   ├─ 道具志.txt                 839 件道具的用途与风味文本
+│   ├─ 游戏内信件.txt             386 封
+│   ├─ 时装描述.txt               335 套
 │   └─ 肉鸽造物志.txt             601 件造物描述
 │
 ├─ story/                       剧情正文
-│   ├─ 剧情脚本全文.txt           ★ 完整演出脚本（2,266 个脚本 / 142,869 条）
+│   ├─ 剧情脚本全文.txt           ★ 完整演出脚本（2,402 个脚本 / 152,086 条）
 │   ├─ 剧情脚本.jsonl             结构化脚本：说话人 + 中/繁/英/韩/日 五语 + 配音号
 │   ├─ 日文剧情脚本.jsonl          8,848 条带日文的台词
-│   ├─ 英文剧情脚本.jsonl          6,208 条带英文的台词
+│   ├─ 英文剧情脚本.jsonl          6,249 条带英文的台词
 │   ├─ 韩文剧情脚本.jsonl          3,738 条带韩文的台词
 │   ├─ 繁体中文剧情脚本.jsonl       3,563 条带繁体中文的台词
 │   ├─ 剧情全文.txt               配置表侧的可读剧本（按场景分组，含选项分支）
@@ -150,7 +151,7 @@ rev1999/
 │   ├─ 角色出场统计.tsv / 角色台词统计.tsv / 人物关系共现.tsv
 │   ├─ 剧集列表.tsv / 剧集标题多语言.tsv / 章节中英对照.tsv
 │   ├─ 小径文档.jsonl / 小径对话.tsv / 小径地图碎片.tsv / 小径元素说明.tsv
-│   ├─ 表字段名.json              1,891 张表的**列名集合**（⚠️ 无顺序，见第四节说明）
+│   ├─ 表字段名.json              2,081 张表的**列名集合**（⚠️ 无顺序，见第四节说明）
 │   └─ 英文文本来源表.tsv          英文正文出自哪些表
 │
 ├─ review/                      ★ 待人工判定（真正要填的只有 4 行）
@@ -210,7 +211,9 @@ rev1999/
   ```
 
 - **全量实测 6,249 / 6,249 = 100% 命中**，跳过长度的 1–8 分布也正好符合 `%8+1`
-- 按文件名推导是 3.9.0 全量实测（6,249/6,249 = 100%）的分析结论；`scripts/unityfs.py` 运行时默认扫描 `UnityFS` 魔数定位（支持传入文件名校验公式一致性），兼顾无文件名字节流与跨版本容错
+- 这条公式是 **3.9.0 才成立**：当时的文件名可推导。4.0.0 起文件名改成 `md5(abName) + ".dat"`，公式完全不适用。
+  所以 `scripts/unityfs.py` 运行时一律按 `UnityFS` 魔数扫描定位，文件名字只在明确传入时用于校验；
+  这样就同时兼容两代命名规则，也不怕以后再换。
 - ⚠️ **实践陷阱**：很多 Unity 解析库遇到头部垃圾时**不报错**，而是静默返回 0 个对象。
   流程里务必断言「魔数已对齐 / 对象数 > 0」，否则会把有内容的包误判成空包
 
@@ -223,7 +226,7 @@ rev1999/
 → gzip 解压 → LuaJIT 字节码
 ```
 
-解出 **19,835 个 `.luao`**。**额外收获**：从 Lua 配置模块恢复了 **1,891 张表的列名集合**
+解出 **19,835 个 `.luao`**。**额外收获**：从 Lua 配置模块恢复了 **2,081 张表的列名集合**
 （→ `reference/表字段名.json`）。
 
 > ⚠️ **该文件只提供「列名集合」，不提供「列名顺序」**。恢复脚本只扫描字节码里的
@@ -232,6 +235,23 @@ rev1999/
 > `battle.noAutoFight` 声称在第 12 位，但该列取值是 `''` / `'24'` / `'25\|24'`，并非布尔值。
 > **判定说话人/音频列用的是 `reference/column_positions.json` 里核定的列位置表（由 `scripts/build_review.py` 读取并校验），不是这个文件。**
 > 复核脚本：`python scripts/audit_schema_order.py`（退出码 1 表示发现错位）。
+
+
+### 4. 4.0.0 起的三处布局变化（2026-12 实测）
+
+跨版本复现最容易踩的三处，都是 4.0.0 才出现的：
+
+| 变化 | 3.9.0 | 4.0.0 |
+|---|---|---|
+| 配置表在哪 | 设备 `ResLib/Android/configs/datacfg_*.dat`，共 90 MB | 设备上只剩 **75 KB**（仅 30 张 `partygame_*` 增量表）；完整 **93 MB 在 `base.apk` 的 `assets/Android/configs/` 里** |
+| bundle 命名 | 名字可推导跳过长度的格式 | **`md5(abName) + ".dat"`**，例：`configs/story` → `cb7baaa1e176dd91dbb5aff21abcb7b0.dat` |
+| 演出脚本在哪 | 散在 `bundles/`（6,249 个）里逐个扫 | 集中在 `configs/story` 一个 bundle：2,421 个 `json_story_step_*` + 2,421 个 `json_story_group_*` |
+
+映射规则可以直接验证：`hashlib.md5(abName.encode()).hexdigest() + ".dat"` 就是文件名。
+
+`luabytes/` 在 4.0.0 里混装了两类内容：一半是容器格式（循环异或 + gzip → LuaJIT 字节码），
+一半是 **AES 加密的 DLL**（同一对密钥、同样跳 48 字节，解出来是 `MZ` 头）。
+前者交给 `scripts/decrypt_luabytes.py`，后者交给 `scripts/decrypt_configs.py`。
 
 ---
 
@@ -259,7 +279,7 @@ rev1999/
 | 第三扇门 | 127 | `guide507807` | `play_guide507807_mishivoc_*` |
 
 **已考证：这是「小径」叙事层的旁白**，游戏未给名字，社区通称「小径的旁白」。
-灰机维基的小径逐句转录同样标注为 `？？？`，且与本地文本逐句一致；全量检索 1,885 张表后，
+灰机维基的小径逐句转录同样标注为 `？？？`，且与本地文本逐句一致；全量检索 2,005 张表后，
 `5078` 只在这两个音频前缀里出现。**它是旁白，不是角色，不应计入人物关系。**
 
 详见 → [`reference/小径旁白考证.md`](reference/小径旁白考证.md)
@@ -280,16 +300,16 @@ rev1999/
 
 | 语言 | 条数 | 占全部台词 |
 |---|---|---|
-| 简体中文 | 142,861 | 99.99% |
-| **日文** | **8,848** | **6.19%** |
-| 英文 | 6,208 | 4.35% |
-| 韩文 | 3,738 | 2.62% |
-| 繁体中文 | 3,563 | 2.49% |
+| 简体中文 | 152,078 | 99.99% |
+| **日文** | **8,848** | **5.82%** |
+| 英文 | 6,249 | 4.11% |
+| 韩文 | 3,738 | 2.46% |
+| 繁体中文 | 3,563 | 2.34% |
 
 > **国服客户端内含日文正文，且条数超过英文。** 这与"国服只有零星英文"的常见说法不符。
 > 另注：此处只统计了**演出脚本**；配置表侧的英文正文另见下表。
 
-### 配置表内嵌英文（4,570 条）
+### 配置表内嵌英文（4,772 条）
 
 | 表 | 条数 | 内容 | 示例 |
 |---|---|---|---|
@@ -334,17 +354,24 @@ Texture2D 与 AnimationClip 直接导出。
 ## 八、复现步骤
 
 ```powershell
+# 0. 输入来源（4.0.0 起分成三处，见第四节第 4 小节）
+#    配置表：base.apk 内 assets/Android/configs/datacfg_*.dat（完整 93 MB）
+#    Lua：设备 luabytes/*.dat（127 MB / 24 个）
+#    剧情脚本：设备 bundles/ 里名为 md5("configs/story") + ".dat" 的那个包（17 MB）
 adb devices
-adb pull /sdcard/Android/data/com.shenlan.m.reverse1999/files/ResLib/Android/configs <本地>
+adb pull /sdcard/Android/data/com.shenlan.m.reverse1999/files/ResLib/Android/luabytes <本地>/luabytes
+adb pull /sdcard/Android/data/com.shenlan.m.reverse1999/files/ResLib/Android/bundles/cb7baaa1e176dd91dbb5aff21abcb7b0.dat <本地>/bundles
+adb pull /data/app/.../base.apk <本地>/base.apk     # 实际路径见 pm path com.shenlan.m.reverse1999
 
-python scripts/decrypt_configs.py        # AES-256-CBC 解密（configs/datacfg_*.dat → decrypted_configs/）
-python scripts/split_tables.py           # 拆表（1885 张，读取 decrypted_configs/）
-python scripts/recover_schemas.py        # 从 Lua 恢复字段名
+python scripts/decrypt_configs.py        # AES-256-CBC 解密（datacfg_*.dat → decrypted_configs/）
+python scripts/split_tables.py           # 拆表（2005 张，读取 decrypted_configs/）
+python scripts/decrypt_luabytes.py       # luabytes/*.dat → lua_full/*.luao（循环异或 + gzip）
+python scripts/recover_schemas.py        # 从 Lua 恢复字段名（2081 张）
 python scripts/build_review.py           # 说话人解析 + 场景脚本 + 待判定清单 + 剧情正文
 python scripts/build_stats.py            # 说话人对应表 + 角色台词统计 + 分角色台词
 python scripts/build_story_report.py     # 剧情与人物关系
 python scripts/build_relationships.py    # 关系共现（仅用已核实说话人）
-python scripts/build_story_scripts.py    # 从资源包挖出演出脚本（142,869 条）
+python scripts/build_story_scripts.py    # 从 configs/story 包挖出演出脚本（152,086 条）
 python scripts/build_lang_subsets.py     # 各语言剧情子集
 python scripts/find_english.py           # 配置表内嵌英文
 python scripts/export_live2d_full.py     # Live2D（需 UnityPy）
@@ -383,7 +410,7 @@ pip install -r requirements.txt
 > （`tip_dialog`、`bbs_main`、`v2a4_warmup_dialog`、`activity130/131_dialog`、
 > `fairyland_puzzle_talk`、`hero_story_dispatch_talk`），另有 `dialog_step`
 > 的场景列取成了行号，导致这些表的台词被整表丢弃、场景无法归组。
-> 现已按「中文正文最多、场景键会重复」的判据重新核定，语料从 17,825 条恢复到 19,187 条。
+> 现已按「中文正文最多、场景键会重复」的判据重新核定，语料从 17,825 条恢复到 19,936 条。
 
 > **拆表无损已复核**：抽查 `character_data` / `character_voice` / `skill_effect` 三张表，
 > `tables/` 与解密原文的**行数、列数、汉字数三项完全一致**。
@@ -412,7 +439,7 @@ pip install -r requirements.txt
 引用格式：
 
 ```text
-iaoz92. 重返未来：1999 剧情文本档案（国服 3.9.0）. 2026.
+iaoz92. 重返未来：1999 剧情文本档案（国服 4.0.0）. 2026.
 https://github.com/iaoz92/rev1999
 ```
 
@@ -425,17 +452,20 @@ https://github.com/iaoz92/rev1999
 
 **数据层面**（都是明确留白，不是漏做）：
 
-- `？？？` —— 主线 1,340 行、第三扇门 127 行。已考证是「小径」旁白，游戏本身没给名字，**不做推断**。
-- 无音轨可反查的台词 —— U002 共 4 行、U003 共 21 行，只能靠上下文判断，留空待填。
+- `？？？` —— 主线 1,344 行、第三扇门 127 行。已考证是「小径」旁白，游戏本身没给名字，**不做推断**。
+  4.0.0 还多出 `？？？_1` / `？？？_2` 两个新形态（各 9 行、8 行），同样是留空待判定。
+- 无音轨可反查的台词 —— 主线 62 行、角色个人剧情 22 行，只能靠上下文判断，留空待填。
   这两项都在 `review/待判定_回填表.tsv`，是唯一还开着的口子。
 - 表字段名只有**集合**、没有**顺序**（`reference/表字段名.json`），实测反例见第四节。
-- 英文正文不全 —— 国服只带 6,208 条英文演出台词 + 4,570 条配置表英文；更完整的英文要另装国际服。
-- 音频未解码 —— 3,632 个 Wwise 文件在设备上，仓库不收。
-- 剧情语料只用了 1,885 张表里的 24 张，其余约 400 万字未系统整理（盘点见 `本地素材盘点.md`）。
+- 英文正文不全 —— 国服只带 6,249 条英文演出台词 + 4,772 条配置表英文；更完整的英文要另装国际服。
+- 音频未解码 —— 设备 `ResLib/Android/audios/` 共 2.5 GB（Wwise `.bnk` / `.wem`），仓库不收。
+- `luabytes/` 里混着 12 个 AES 加密的 DLL，本次只解了容器那 12 个（46,926 个 `.luao`）；DLL 未逐个还原，只是确认了能用同一对密钥解开。
+- 剧情语料只用了 2,005 张表里的 24 张，其余约 400 万字未系统整理（盘点见 `本地素材盘点.md`）。
 
 **工程层面**（公开后最影响别人复现的两点）：
 
-- **版本时效**：本档案锁定 3.9.0。游戏每次大版本都可能改表结构、加密偏移和资源布局。
+- **版本时效**：本档案锁定 4.0.0。游戏每次大版本都可能改表结构、加密偏移和资源布局——
+  3.9.0 → 4.0.0 就换了 bundle 命名规则、把完整配置表挪进了 APK，见第四节末尾。
 - **列位置是人工核定的**（已外部化至 `reference/column_positions.json`，由 `scripts/build_review.py` 读取并校验），不是从 Lua 顺序恢复的，换版本必须复核一遍。
 
 ---
@@ -443,17 +473,26 @@ https://github.com/iaoz92/rev1999
 ## 十二、更新到新版本
 
 ```bash
-# 1. 从设备拉新包
-adb pull /sdcard/Android/data/com.shenlan.m.reverse1999/files/ResLib/Android/configs <本地>/configs
+# 1. 先看设备上的 configs 还是不是「完整表」——4.0.0 起只剩增量
+adb shell ls -l /sdcard/Android/data/com.shenlan.m.reverse1999/files/ResLib/Android/configs
+#    datacfg_* 只有几十 KB → 完整表在 base.apk 里，先 adb pull base.apk 再解压 assets/Android/configs
+#    datacfg_* 有几十 MB  → 直接 pull configs 即可
 
 # 2. AES-256-CBC 解密 + 拆表，跟旧版对索引
 python scripts/decrypt_configs.py
 python scripts/split_tables.py
 git diff --stat 表索引.tsv
 
-# 3. 复核列位置——换版本最容易崩的一步
+# 2b. Lua 字段名字典（luabytes 容器）
+adb pull /sdcard/Android/data/com.shenlan.m.reverse1999/files/ResLib/Android/luabytes <本地>/luabytes
+python scripts/decrypt_luabytes.py
 python scripts/recover_schemas.py
+
+# 3. 复核列位置——换版本最容易崩的一步
 python scripts/audit_schema_order.py      # 退出码 1 = 发现错位
+#    注意：它拿 reference/表字段名.json 的顺序去比表数据，跨版本必然报错位，
+#    真正的判据是 build_review.py 输出里「hero_story_plot_group.roleName」那行的计数是否变化
+#    （3.9.0 与 4.0.0 都是 1,062，变了就说明列位置动了）
 
 # 4. 按顺序重建文本产物
 python scripts/build_review.py            # 主流程：说话人 + 场景脚本 + 待判定清单 + 剧情正文
@@ -469,8 +508,10 @@ python scripts/build_assets.py
 python scripts/validate_repo.py --strict
 ```
 
-如果 `bundles/` 的布局也变了（演出脚本在包里），`build_story_scripts.py` 里的槽位下标
-（`[11]` 说话人、`[15]` 台词）要重新核对；`scan_bundle_text.py` 可以先扫一遍确认文本还在哪个包里。
+如果 `bundles/` 的布局也变了，`build_story_scripts.py` 里的槽位下标（`[11]` 说话人、`[15]` 台词）
+要重新核对；`scan_bundle_text.py` 可以先扫一遍确认文本还在哪个包里。
+4.0.0 的经验是：先读 `allmanifest.dat`（gzip → JSON 数组）找 `abName`，
+再用 `md5(abName) + ".dat"` 直接定位设备上的 bundle 文件，不用扫 6,895 个包。
 
 最后更新顶部版本号、数据速览的数字和 `assets/` 图表。
 

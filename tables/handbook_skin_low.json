@@ -204,12 +204,12 @@
    10008,
    1,
    "月朗星稀，云卷云舒，剪灯开卷正相宜。君与古卷结新友，我随清风共徘徊。",
-   "301202|300904|308303|309803|307703|307304",
+   "301202|300904|308303|309803|307703|307304|301303|303903|300305|300703|302403",
    "",
    "308303|roles_bust/v3a2_308303_qn_skinsuit/308303_qn_skinsuit.prefab|0,0|1.4",
    "",
    "",
-   ""
+   "20015#20006"
   ],
   [
    20016,
@@ -260,10 +260,10 @@
    11001,
    1,
    "§无小套组描述",
-   "312703|307905|312606|304704|312803|310003|308004|304804|308804|300731|310703|306204|300306|305104|309203|305604",
+   "309203|305604|315503|312703|307905|312606|304704|312803|310003|308004|304804|308804|300731|310703|306204|300306|305104",
    "",
    "",
-   "card08|card09|card11|card12|card13|card15|card16|card17|card18|card20|card21|card01|card02|card03|card04|card06",
+   "card04|card06|card07|card08|card09|card11|card12|card13|card15|card16|card17|card18|card20|card21|card01|card02|card03",
    "",
    ""
   ],
@@ -344,7 +344,7 @@
    10001,
    1,
    "为复兴而来，为复仇而来，濡湿每一个可悲的时代。",
-   "307004|308104|309602|306403",
+   "307004|308104|309602|306403|309103",
    "",
    "",
    "",
@@ -358,11 +358,11 @@
    13001,
    1,
    "",
-   "306605|311604|307705|312104|309504|310404|309804|311404",
+   "306605|311604|307705|312104|314503|314003|309504|310404|309804|311404",
    "",
    "",
    "",
-   "handbookskin_festival_WorldMilkDay,6.1|handbookskin_festival_DuanwuFestival,6.19|handbookskin_festival_internationalyouthday,8.12|handbookskin_festival_harvest,9月|handbookskin_festival_Christmas,12.25|handbookskin_festival_yushui,2.18|handbookskin_festival_Easter,4.5|handbookskin_festival_dushu,4.23",
+   "handbookskin_festival_WorldMilkDay,6.1|handbookskin_festival_DuanwuFestival,6.19|handbookskin_festival_internationalyouthday,8.12|handbookskin_festival_harvest,9月|handbookskin_festival_Halloween,11.1|handbookskin_festival_Halloween,11.1|handbookskin_festival_Christmas,12.25|handbookskin_festival_yushui,2.18|handbookskin_festival_Easter,4.5|handbookskin_festival_dushu,4.23",
    ""
   ],
   [
@@ -460,6 +460,34 @@
    "",
    "",
    "",
+   "",
+   ""
+  ],
+  [
+   20028,
+   "不夜乌托邦",
+   "Utopia Aglow",
+   10005,
+   1,
+   "今夜属于寓言与咏叹。请起立，致敬那四分之一月亮。",
+   "302507|313403|304805",
+   "",
+   "313403|roles_bust/v4a0_313403_ble_skinsuit/313403_ble_skinsuit.prefab|-30,-380|0.8",
+   "",
+   "",
+   ""
+  ],
+  [
+   24001,
+   "行与思七则",
+   "The Seven Precepts",
+   14001,
+   1,
+   "§无小套组描述",
+   "311705",
+   "",
+   "",
+   "card01",
    "",
    ""
   ]

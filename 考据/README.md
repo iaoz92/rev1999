@@ -5,14 +5,14 @@
 
 | 文件 | 来源表 | 内容 |
 |---|---|---|
-| `角色档案.txt` | `character_data` | 以「展品／藏品」形式写的角色设定与档案（961 KB） |
-| `世界文献.txt` | `chapter_map_fragment` | 章节地图上的报纸、广告、公告、书信（401 KB） |
-| `道具志.txt` | `item` | 道具用途与风味文本（331 KB） |
-| `游戏内信件.txt` | `mail` | 剧情信件与运营公告（217 KB） |
-| `签到词条.txt` | `sign_in_word` | 每日一条的世界观小知识（370 KB） |
-| `角色语音台词.txt` | `character_voice` | 按角色分组的语音台词（894 KB） |
+| `角色档案.txt` | `character_data` | 以「展品／藏品」形式写的角色设定与档案（990 KB） |
+| `世界文献.txt` | `chapter_map_fragment` | 章节地图上的报纸、广告、公告、书信（438 KB） |
+| `道具志.txt` | `item` | 道具用途与风味文本（357 KB） |
+| `游戏内信件.txt` | `mail` | 剧情信件与运营公告（231 KB） |
+| `签到词条.txt` | `sign_in_word` | 每日一条的世界观小知识（400 KB） |
+| `角色语音台词.txt` | `character_voice` | 按角色分组的语音台词（932 KB） |
 | `活动散文与事件梗概.txt` | `activity*_story / copost_event_text` | 活动散文正文与事件梗概（377 KB） |
-| `时装描述.txt` | `skin` | 时装名称与文案（176 KB） |
+| `时装描述.txt` | `skin` | 时装名称与文案（192 KB） |
 | `肉鸽造物志.txt` | `rogue_collection` | 不休荒原造物描述（202 KB） |
 
-合计约 3.8 MB。
+合计约 4.0 MB。

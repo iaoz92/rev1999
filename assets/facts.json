@@ -1,14 +1,14 @@
 {
-  "total": 142869,
-  "spoken": 68299,
-  "narration": 74570,
-  "scripts": 2266,
+  "total": 152086,
+  "spoken": 73348,
+  "narration": 78738,
+  "scripts": 2402,
   "langs": {
-    "en": 6208,
+    "en": 6249,
     "ja": 8848,
     "ko": 3738,
     "zh_tw": 3563,
-    "zh": 142861
+    "zh": 152078
   },
   "versions": [
     [
@@ -122,14 +122,22 @@
     [
       "3.9",
       48
+    ],
+    [
+      "4.0",
+      36
+    ],
+    [
+      "4.1",
+      51
     ]
   ],
-  "tables": 1885,
-  "table_rows": 442756,
-  "table_cjk": 4509790,
-  "uniq_strings": 153223,
-  "uniq_cjk": 3087385,
-  "speakers": 1707,
-  "lore_bytes": 4025739,
-  "lore_files": 10
+  "tables": 2005,
+  "table_rows": 455758,
+  "table_cjk": 4655538,
+  "uniq_strings": 157192,
+  "uniq_cjk": 3189245,
+  "speakers": 1790,
+  "lore_bytes": 0,
+  "lore_files": 0
 }

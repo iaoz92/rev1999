@@ -213,7 +213,7 @@
   ],
   [
    20203,
-   13204,
+   0,
    "BPSPFaceView",
    0,
    85000
@@ -577,7 +577,7 @@
   ],
   [
    30200,
-   13734,
+   14031,
    "versionsummonpanel",
    0,
    30200
@@ -658,6 +658,20 @@
    "V3a9_BDuckLinkagePatFaceView",
    0,
    50000
+  ],
+  [
+   40001,
+   0,
+   "",
+   0,
+   30300
+  ],
+  [
+   40003,
+   14030,
+   "VersionActivity4_0StoneGiftPanelView",
+   0,
+   0
   ]
  ]
 ]

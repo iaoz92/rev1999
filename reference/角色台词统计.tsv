@@ -1,6 +1,7 @@
 角色	角色编号	台词数	场景数	主要表	身份说明
 莫莉德尔	3121	236	7	hero_story_plot	
-玛蒂尔达	3041	167	13	hero_story_plot	
+玛蒂尔达	3041	193	14	hero_story_plot	
+贝丽尔	3134	161	9	hero_story_plot	
 小春雀儿	3006	149	12	hero_story_plot	
 洋葱头	3054	142	8	hero_story_plot	
 柏林以东	3020	139	9	hero_story_plot	
@@ -9,6 +10,7 @@
 葛天	3084	117	8	hero_story_plot	
 讣告人	3037	105	8	hero_story_plot	
 百夫长	3032	102	9	hero_story_plot	
+温妮弗雷德	3051	86	3	hero_story_plot	
 X	3010	72	7	hero_story_plot	
 星锑	3025	69	16	hero_story_plot	
 穆勒	-	69	5	hero_story_plot	讣告人轶事《墓碑博物馆》(3.1「长夜鸣笛」)中的具名逝者，会说话的墓碑
@@ -31,6 +33,8 @@ APPLe	3028	35	19	dialog_step
 卡珊德拉	3124	26	10	odyssey_dialog_element	
 施密茨女士	-	26	1	hero_story_plot	柏林以东的前老师、前斯塔西上级
 洛佩拉	3102	25	4	hero_story_plot	
+刻雷乌斯	523701	25	3	dialog_step	刻雷乌斯（Creius）—— 有独立 NPC 词条
+灰调蓝	3135	25	4	hero_story_plot	
 拉文德	-	25	7	hero_story_plot	拉文德（Lavender）—— 玛蒂尔达的同学／朋友，出现在玛蒂尔达轶事多幕
 维尔汀	300101	24	6	dialog_step	维尔汀（Vertin）—— 本作主角，「司辰」，由玩家扮演
 克林特	-	24	1	hero_story_plot	柏林以东轶事 pt.03 的来电听众（与父母重逢的老人）
@@ -52,25 +56,30 @@ APPLe	3028	35	19	dialog_step
 奇星	630615	15	1	dialog_step	奇星（Qi Xing）——《神秘警探C07》主演、梁月的童年偶像，后成为反派「针人」；活动「唐人街影话」(2.5)
 奠基石	3140	15	2	dialog_step	
 爱兹拉	3074	14	2	dialog_step	
-刻雷乌斯	523701	14	2	dialog_step	刻雷乌斯（Creius）—— 有独立 NPC 词条
 梅蕾尔	531701	14	2	dialog_step	梅蕾尔 —— 玛蒂尔达在第一防线学校的同学，毕业生，被「暴雨」回溯而死
+德雷克	3158	14	2	dialog_step	
 亚肖	649202	12	1	dialog_step	
 阿夫西维	3078	11	3	chapter_map_element_dialog	
 北方哨歌	3077	11	1	chapter_map_element_dialog	
+红弩箭	3004	11	2	dialog_step	
 星之眼	3034	11	2	dialog_step	
 蓝图	650202	11	2	dialog_step	
+困惑的学徒	540901	11	2	dialog_step	
 和平乌鲁	3076	10	2	dialog_step	
 阿尼姆斯	524001	10	1	dialog_step	阿尼姆斯（Animus）—— 重塑之手高层
 告死鸟	3132	10	1	dialog_step	
-贝丽尔	3134	10	3	hero_story_plot	
+玛尔纱	3127	10	2	dialog_step	
+珐琅眼	3144	10	2	dialog_step	
 斯普特尼克	3055	9	3	chapter_map_element_dialog	
 五色月	3038	9	2	room_character_dialog	
 哑谜	3143	9	1	dialog_step	
+波泽蒂	316701	9	2	dialog_step	
 玛格丽特	-	9	1	hero_story_plot	小春雀儿轶事中的具名角色，台词中直接称呼「小春雀儿」
 宽檐帽	3106	8	2	dialog_step	
 菲林士多	3111	8	2	dialog_step	
 桑托斯	517801	8	1	dialog_step	桑托斯（Santos）—— 有独立 NPC 词条
 肯纳	650102	8	1	dialog_step	肯纳（Kenna）—— 有独立 NPC 词条
+维罗妮卡	509101	8	1	dialog_step	
 先驱者	3096	7	2	room_character_dialog	
 挖掘艺术	3064	7	2	room_character_dialog	
 数羊羔	3099	7	2	room_character_dialog	
@@ -78,11 +87,12 @@ APPLe	3028	35	19	dialog_step
 霍利克	625701	7	1	dialog_step	哈维·霍利克 —— J 的好友，战死
 叶尔莫莱	526401	7	1	dialog_step	叶尔莫莱（Yermolai）—— 有独立 NPC 词条
 火渡船	640601	7	1	dialog_step	
+伯恩	312021	7	1	dialog_step	
+安琪蕾特	316201	7	1	dialog_step	
 小沙丝绒	621601	6	1	dialog_step	
 汤姆	625201	6	1	dialog_step	
 玛丽安娜奶奶	518401	6	2	dialog_step	
 伊格丽卡	313201	6	1	dialog_step	
-灰调蓝	3135	6	1	dialog_step	
 无名者	3147	6	1	dialog_step	
 可燃点	3073	5	3	room_character_dialog	
 TTT	3033	5	2	room_character_dialog	
@@ -94,6 +104,7 @@ TTT	3033	5	2	room_character_dialog
 淑女格蕾丝	624910	5	1	dialog_step	淑女格蕾丝（Ms. Grace）—— 化名「飞蛾」，重塑之手与基金会的双面间谍
 托勒密	518001	5	1	dialog_step	托勒密（Ptolemy）—— 有独立 NPC 词条
 平	640701	5	1	dialog_step	
+没课上的学徒	540801	5	1	dialog_step	
 喀嚓喀嚓	3049	4	2	room_character_dialog	
 鬃毛沙砾	3072	4	1	room_character_dialog	
 6	3079	4	2	room_character_dialog	
@@ -105,7 +116,6 @@ TTT	3033	5	2	room_character_dialog
 尼克·波顿	3005	4	1	room_character_dialog	
 吵闹鬼	3046	4	1	room_character_dialog	
 未锈铠	3007	4	1	room_character_dialog	
-红弩箭	3004	4	1	room_character_dialog	
 门	3059	4	1	room_character_dialog	
 红斗篷	3026	4	1	room_character_dialog	
 狼群	3015	4	1	room_character_dialog	
@@ -114,11 +124,11 @@ TTT	3033	5	2	room_character_dialog
 阿利克西欧斯	3122	4	1	dialog_step	
 拉莫纳	3142	4	1	dialog_step	
 诺谛卡	3120	4	1	dialog_step	
+好学的学徒	540801	4	1	dialog_step	
 贝克特	-	3	1	chapter_map_element_dialog	贝克特 —— 海特街修车工，J 的死党
 杰洛	-	3	1	chapter_map_element_dialog	杰洛 —— 莱格斯手下，后与 J 结盟
 恐怖通	3061	3	1	room_character_dialog	
 马库斯	3065	3	1	room_character_dialog	
-温妮弗雷德	3051	3	1	room_character_dialog	
 无线电小姐	3027	3	2	room_character_dialog	
 皮克勒斯	3063	3	1	room_character_dialog	
 笃笃骨	3104	3	1	room_character_dialog	
@@ -129,7 +139,6 @@ TTT	3033	5	2	room_character_dialog
 莉拉妮	3035	3	1	room_character_dialog	
 贝蒂	3045	3	1	room_character_dialog	
 哒哒达利	3050	3	1	room_character_dialog	
-玛尔纱	3127	3	1	dialog_step	
 婴儿蓝	3016	2	1	room_character_dialog	
 坎吉拉	3071	2	1	room_character_dialog	
 露西	3086	2	1	room_character_dialog	
@@ -144,5 +153,6 @@ TTT	3033	5	2	room_character_dialog
 莱昂纳多	635101	2	1	dialog_step	莱昂纳多（Leonardo da Vinci）—— 有独立 NPC 词条
 拉·沃尔佩	636520	2	1	dialog_step	
 "剃刀"	510410	2	1	dialog_step	「剃刀」的同名条目（引号形式不同，游戏内为两条不同记录）
+爱丝琳	539503	2	1	dialog_step	
 小叶尼塞	3082	1	1	room_character_dialog	
 埃里克	3058	1	1	room_character_dialog	

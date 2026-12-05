@@ -1332,6 +1332,24 @@
    "idle",
    "unique3",
    "0"
+  ],
+  [
+   315801,
+   "channel_idle",
+   "idle",
+   "trans"
+  ],
+  [
+   315802,
+   "channel_idle",
+   "idle",
+   "trans"
+  ],
+  [
+   630234,
+   "idle",
+   "channel_idle",
+   "0"
   ]
  ]
 ]

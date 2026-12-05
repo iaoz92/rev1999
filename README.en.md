@@ -2,32 +2,33 @@
   <a href="README.md">简体中文</a> · <b>English</b>
 </p>
 
-> **Status**　Covers the Chinese client **3.9.0** (extracted 2026-09-11, last text pass 2026-09-26).
+> **Status**　Covers the Chinese client **4.0.0** (versionCode 170, extracted 2026-12-05, last text pass 2026-12-05).
+> The previous 3.9.0 archive is kept in the tag `v3.9.0`.
 > A new client version means re-running the pipeline — see [section 12](#12-updating-to-a-new-version).
 > **License**　Code MIT, curated work CC BY-NC 4.0, game text © Bluepoch Co., Ltd. — see [DATA-LICENSE.md](DATA-LICENSE.md).
 
-# Reverse: 1999 · Story Text Archive (Chinese Client 3.9.0)
+# Reverse: 1999 · Story Text Archive (Chinese Client 4.0.0)
 
 <div align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-en-dark.svg">
-  <img alt="Reverse: 1999 story text extraction results — 142,869 performance lines / 2,266 scripts / 1,885 config tables / 1,707 speakers" src="assets/hero-en.svg" width="880">
+  <img alt="Reverse: 1999 story text extraction results — 152,086 performance lines / 2,402 scripts / 2,005 config tables / 1,790 speakers" src="assets/hero-en.svg" width="880">
 </picture>
 
 <br>
 
-<img alt="Version 3.9.0" src="https://img.shields.io/badge/GAME-3.9.0-D9A441?style=flat-square&labelColor=191713">
-<img alt="142,869 performance lines" src="https://img.shields.io/badge/LINES-142%2C869-D9A441?style=flat-square&labelColor=191713">
-<img alt="2,266 scripts" src="https://img.shields.io/badge/SCRIPTS-2%2C266-D9A441?style=flat-square&labelColor=191713">
-<img alt="1,885 config tables" src="https://img.shields.io/badge/TABLES-1%2C885-D9A441?style=flat-square&labelColor=191713">
+<img alt="Version 4.0.0" src="https://img.shields.io/badge/GAME-4.0.0-D9A441?style=flat-square&labelColor=191713">
+<img alt="152,086 performance lines" src="https://img.shields.io/badge/LINES-142%2C869-D9A441?style=flat-square&labelColor=191713">
+<img alt="2,402 scripts" src="https://img.shields.io/badge/SCRIPTS-2%2C266-D9A441?style=flat-square&labelColor=191713">
+<img alt="2,005 config tables" src="https://img.shields.io/badge/TABLES-1%2C885-D9A441?style=flat-square&labelColor=191713">
 <img alt="All 3 encryption chains cracked" src="https://img.shields.io/badge/ENCRYPTION-3%2F3%20CRACKED-D9A441?style=flat-square&labelColor=191713">
 </div>
 
 Pulled straight off an Android device over `adb`, from the app's private resource directory, with all three encryption layers cracked locally and every step reproducible from scripts. There is exactly one goal: **get the story text out complete, so it can be used to map storylines and character relationships**.
 
 - Package name: `com.shenlan.m.reverse1999` (Chinese client)
-- Version: 3.9.0 (versionCode 160)
-- Extraction date: 2026-09-11
+- Version: 4.0.0 (versionCode 170)
+- Extraction date: 2026-12-05
 
 > **For personal research and story analysis only.** The game is copyright Bluepoch Co., Ltd., and this repository contains no original game asset files.
 
@@ -37,16 +38,16 @@ Pulled straight off an Android device over `adb`, from the app's private resourc
 
 | Category | Content | Count |
 |---|---|---|
-| **Story** | Performance script lines (**the part that is not in the config tables**) | **142,869** |
-| | ├ Dialogue / narration | 68,299 / 74,570 |
-| | └ Scripts | 2,266 |
-| | Dialogue records on the config-table side | 19,187 |
-| **Multilingual** | Japanese / English / Korean / Traditional Chinese | 8,848 / 6,208 / 3,738 / 3,563 |
-| **Config tables** | Tables / rows / Chinese characters | 1,885 / 442,756 rows / approx. 451 万 characters |
-| **Characters** | Speakers (after deduplication) | 1,707 |
-| | of which playable characters | 123 |
-| **Lore** | Character profiles / world documents / voice lines, etc. | 9 files / 3.8 MB |
-| **Version span** | Versions that the script titles can be classified into | 1.1 – 3.9, 28 in total |
+| **Story** | Performance script lines (**the part that is not in the config tables**) | **152,086** |
+| | ├ Dialogue / narration | 73,348 / 78,738 |
+| | └ Scripts | 2,402 |
+| | Dialogue records on the config-table side | 19,936 |
+| **Multilingual** | Japanese / English / Korean / Traditional Chinese | 8,848 / 6,249 / 3,738 / 3,563 |
+| **Config tables** | Tables / rows / Chinese characters | 2,005 / 455,758 rows / approx. 4.66 million characters |
+| **Characters** | Speakers (after deduplication) | 1,790 |
+| | of which playable characters | 125 |
+| **Lore** | Character profiles / world documents / voice lines, etc. | 9 files / 4.2 MB |
+| **Version span** | Versions that the script titles can be classified into | 1.1 – 4.1, 30 in total |
 
 The counting conventions live in `scripts/build_assets.py`; run it once and the numbers are recomputed. See "Reproduction steps" at the end.
 
@@ -118,21 +119,21 @@ rev1999/
 ├─ assets/                        SVG charts (zh / en x light / dark)
 │   └─ social-preview.png         social preview card 1280×640 (upload it under Settings → Social preview)
 ├─ 考据/                          text outside the story corpus (about 3.8 MB)
-│   ├─ 角色档案.txt               1,462 character profiles in "collection card" form
-│   ├─ 角色语音台词.txt           7,054 lines, grouped by 136 characters
+│   ├─ 角色档案.txt               1,507 character profiles in "collection card" form
+│   ├─ 角色语音台词.txt           7,351 lines, grouped by 136 characters
 │   ├─ 世界文献.txt               320 newspaper / advertisement / notice / letter entries
 │   ├─ 活动散文与事件梗概.txt     747 entries
-│   ├─ 签到词条.txt               1,279 pieces of worldbuilding trivia
-│   ├─ 道具志.txt                 782 items with their uses and flavor text
-│   ├─ 游戏内信件.txt             365 letters
-│   ├─ 时装描述.txt               317 outfits
+│   ├─ 签到词条.txt               1,371 pieces of worldbuilding trivia
+│   ├─ 道具志.txt                 839 items with their uses and flavor text
+│   ├─ 游戏内信件.txt             386 letters
+│   ├─ 时装描述.txt               335 outfits
 │   └─ 肉鸽造物志.txt             601 creation descriptions
 │
 ├─ story/                         the story text itself
-│   ├─ 剧情脚本全文.txt           ★ the complete performance scripts (2,266 scripts / 142,869 lines)
+│   ├─ 剧情脚本全文.txt           ★ the complete performance scripts (2,402 scripts / 152,086 lines)
 │   ├─ 剧情脚本.jsonl             structured scripts: speaker + Chinese / Traditional Chinese / English / Korean / Japanese + voice ID
 │   ├─ 日文剧情脚本.jsonl         8,848 lines that carry Japanese
-│   ├─ 英文剧情脚本.jsonl         6,208 lines that carry English
+│   ├─ 英文剧情脚本.jsonl         6,249 lines that carry English
 │   ├─ 韩文剧情脚本.jsonl         3,738 lines that carry Korean
 │   ├─ 繁体中文剧情脚本.jsonl     3,563 lines that carry Traditional Chinese
 │   ├─ 剧情全文.txt               readable scripts on the config-table side (grouped by scene, with choice branches)
@@ -148,7 +149,7 @@ rev1999/
 │   ├─ 角色出场统计.tsv / 角色台词统计.tsv / 人物关系共现.tsv
 │   ├─ 剧集列表.tsv / 剧集标题多语言.tsv / 章节中英对照.tsv
 │   ├─ 小径文档.jsonl / 小径对话.tsv / 小径地图碎片.tsv / 小径元素说明.tsv
-│   ├─ 表字段名.json              the **set** of column names of 1,891 tables (⚠️ no ordering — see section 4)
+│   ├─ 表字段名.json              the **set** of column names of 2,081 tables (⚠️ no ordering — see section 4)
 │   └─ 英文文本来源表.tsv         which tables the English text comes from
 │
 ├─ review/                        ★ awaiting manual review (only 4 rows genuinely need filling in)
@@ -218,7 +219,7 @@ Skip 48 bytes
 → gzip decompress → LuaJIT bytecode
 ```
 
-This yields **19,835 `.luao` files**. **Bonus**: the Lua config modules gave back the **set of column names of 1,891 tables**
+This yields **19,835 `.luao` files**. **Bonus**: the Lua config modules gave back the **set of column names of 2,081 tables**
 (→ `reference/表字段名.json`).
 
 > ⚠️ **That file provides a *set* of column names, not their *order*.** The recovery script only scans
@@ -229,6 +230,22 @@ This yields **19,835 `.luao` files**. **Bonus**: the Lua config modules gave bac
 > **The speaker and audio columns were pinned by a hand-verified column-position table in
 > `scripts/build_review.py`, not by this file.**
 > Re-check with `python scripts/audit_schema_order.py` (exit code 1 means misalignment was found).
+
+---
+
+### 4. Three layout changes since 4.0.0 (measured 2026-12)
+
+| Change | 3.9.0 | 4.0.0 |
+|---|---|---|
+| Where the config tables are | device `ResLib/Android/configs/datacfg_*.dat`, 90 MB | only **75 KB** on the device (30 `partygame_*` delta tables); the complete **93 MB sits in `base.apk` under `assets/Android/configs/`** |
+| Bundle naming | name-derived junk-prefix format | **`md5(abName) + ".dat"`**, e.g. `configs/story` -> `cb7baaa1e176dd91dbb5aff21abcb7b0.dat` |
+| Where the performance scripts are | scattered over `bundles/` (6,249 files), found by scanning | all in the single `configs/story` bundle: 2,421 `json_story_step_*` + 2,421 `json_story_group_*` |
+
+The mapping is directly verifiable: `hashlib.md5(abName.encode()).hexdigest() + ".dat"` is the file name.
+
+`luabytes/` in 4.0.0 mixes two kinds of content: half is the container format (cyclic XOR + gzip -> LuaJIT
+bytecode), the other half is **AES-encrypted DLLs** (same key pair, same 48-byte skip, plaintext starts with `MZ`).
+`scripts/decrypt_luabytes.py` handles the former, `scripts/decrypt_configs.py` the latter.
 
 ---
 
@@ -257,7 +274,7 @@ The audio column of a story line points at a Wwise event name, and the event nam
 | The Three Doors | 127 | `guide507807` | `play_guide507807_mishivoc_*` |
 
 **Verified: this is the narration of "the Path" narrative layer** — the game never gives it a name, and the community calls it "the Path's narrator".
-Huiji Wiki's line-by-line transcription of the Path is likewise marked `？？？` and matches the local text line for line; after searching all 1,885 tables,
+Huiji Wiki's line-by-line transcription of the Path is likewise marked `？？？` and matches the local text line for line; after searching all 2,005 tables,
 `5078` turns up only in these two audio prefixes. **It is narration, not a character, and should not be counted towards character relationships.**
 
 See → [`reference/小径旁白考证.md`](reference/小径旁白考证.md)
@@ -278,16 +295,16 @@ in some scripts an empty slot is filled back with the original Chinese, so count
 
 | Language | Lines | Share of all lines |
 |---|---|---|
-| Simplified Chinese | 142,861 | 99.99% |
+| Simplified Chinese | 152,078 | 99.99% |
 | **Japanese** | **8,848** | **6.19%** |
-| English | 6,208 | 4.35% |
+| English | 6,249 | 4.35% |
 | Korean | 3,738 | 2.62% |
 | Traditional Chinese | 3,563 | 2.49% |
 
 > **The Chinese client contains Japanese story text, and there is more of it than English.** This does not match the common claim that the Chinese client has "only a handful of English lines".
 > Note also: this table counts **performance scripts** only; English text on the config-table side is covered in the next table.
 
-### English embedded in the config tables (4,570 lines)
+### English embedded in the config tables (4,772 lines)
 
 | Table | Lines | Content | Example |
 |---|---|---|---|
@@ -332,16 +349,24 @@ Texture2D and AnimationClip are exported directly.
 ## 8. Reproduction steps
 
 ```powershell
+# 0. Inputs (three places since 4.0.0; see the last subsection of section 4)
+#    config tables: datacfg_*.dat inside base.apk at assets/Android/configs (93 MB, complete)
+#    Lua: luabytes/*.dat on the device (127 MB / 24 files)
+#    story scripts: the bundle named md5("configs/story") + ".dat" (17 MB)
 adb devices
-adb pull /sdcard/Android/data/com.shenlan.m.reverse1999/files/ResLib/Android/configs <local>
+adb pull /sdcard/Android/data/com.shenlan.m.reverse1999/files/ResLib/Android/luabytes <local>/luabytes
+adb pull /sdcard/Android/data/com.shenlan.m.reverse1999/files/ResLib/Android/bundles/cb7baaa1e176dd91dbb5aff21abcb7b0.dat <local>/bundles
+adb pull /data/app/.../base.apk <local>/base.apk     # real path: pm path com.shenlan.m.reverse1999
 
-python scripts/split_tables.py           # AES decryption + table splitting (1885 tables)
-python scripts/recover_schemas.py        # recover field names from Lua
+python scripts/decrypt_configs.py        # AES-256-CBC decryption (datacfg_*.dat -> decrypted_configs/)
+python scripts/split_tables.py           # split tables (2005 tables, reads decrypted_configs/)
+python scripts/decrypt_luabytes.py       # luabytes/*.dat -> lua_full/*.luao (cyclic XOR + gzip)
+python scripts/recover_schemas.py        # recover field names from Lua (2081 tables)
 python scripts/build_review.py           # speaker resolution + scene scripts + pending-review list + story text
 python scripts/build_stats.py            # speaker mapping table + per-character line stats + per-character lines
 python scripts/build_story_report.py     # story and character relationships
 python scripts/build_relationships.py    # relationship co-occurrence (verified speakers only)
-python scripts/build_story_scripts.py    # dig the performance scripts out of the bundles (142,869 lines)
+python scripts/build_story_scripts.py    # dig the performance scripts out of the bundles (152,086 lines)
 python scripts/build_lang_subsets.py     # per-language story subsets
 python scripts/find_english.py           # English embedded in the config tables
 python scripts/export_live2d_full.py     # Live2D (requires UnityPy)
@@ -379,7 +404,7 @@ encoding, line endings, JSON / JSONL / TSV structure, Markdown links and script 
 > (`tip_dialog`, `bbs_main`, `v2a4_warmup_dialog`, `activity130/131_dialog`,
 > `fairyland_puzzle_talk`, `hero_story_dispatch_talk`), and the scene column of `dialog_step`
 > was taken as the row number, so the lines of those tables were dropped wholesale and their scenes could not be grouped.
-> They have now been re-verified against the criteria "most Chinese body text, scene keys repeat", and the corpus was restored from 17,825 lines to 19,187 lines.
+> They have now been re-verified against the criteria "most Chinese body text, scene keys repeat", and the corpus was restored from 17,825 lines to 19,936 lines.
 
 > **Lossless table splitting re-verified**: spot-checking the three tables `character_data` / `character_voice` / `skill_effect`,
 > `tables/` matches the decrypted source **exactly on all three of row count, column count and Chinese character count**.
@@ -408,7 +433,7 @@ encoding, line endings, JSON / JSONL / TSV structure, Markdown links and script 
 Citation:
 
 ```text
-iaoz92. Reverse: 1999 Story Text Archive (Chinese client 3.9.0). 2026.
+iaoz92. Reverse: 1999 Story Text Archive (Chinese client 4.0.0). 2026.
 https://github.com/iaoz92/rev1999
 ```
 
@@ -425,13 +450,14 @@ Full terms are in [`DATA-LICENSE.md`](DATA-LICENSE.md); takedown requests follow
 - Lines with no audio track to trace back — U002 (4 lines) and U003 (21 lines) can only be judged from context, so they stay blank.
   Both live in `review/待判定_回填表.tsv`, which is the only open item left.
 - Column names exist as a **set** with no **order** (`reference/表字段名.json`); see the counter-examples in section 4.
-- English is incomplete — the Chinese client ships 6,208 English performance lines plus 4,570 English lines in the config tables. More needs the international client.
+- English is incomplete — the Chinese client ships 6,249 English performance lines plus 4,772 English lines in the config tables. More needs the international client.
 - Audio is not decoded — the 3,632 Wwise files stay on the device and are not part of this repository.
-- The story corpus uses only 24 of the 1,885 config tables; roughly 4 million more Chinese characters remain unprocessed (see `本地素材盘点.md`).
+- The story corpus uses only 24 of the 2,005 config tables; roughly 4 million more Chinese characters remain unprocessed (see `本地素材盘点.md`).
 
 **In the pipeline** (the two things most likely to trip up someone reproducing this):
 
-- **Version sensitivity**: everything is pinned to 3.9.0. Any major update can change table schemas, encryption offsets and asset layout.
+- **Version sensitivity**: everything is pinned to 4.0.0. Any major update can change table schemas, encryption offsets and asset layout.
+  The 3.9.0 to 4.0.0 step already changed the bundle naming, moved the full config tables into the APK, and repacked the story bundle; see the last subsection of section 4.
 - **Column positions are hand-verified** (`scripts/build_review.py`) rather than recovered from the Lua field order, so every new version needs that check again.
 
 ---
