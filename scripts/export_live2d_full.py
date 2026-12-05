@@ -15,10 +15,13 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="repla
 
 import UnityPy
 
-ROOT = r"D:\rev1999_stage\bundles_raw\bundles"
-OUT = r"D:\rev1999_media\live2d"
-TMP = r"D:\rev1999_media\_l2d_tmp.unity3d"
-INDEX = r"D:\rev1999_media\live2d_export.tsv"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _paths import BUNDLES, MEDIA  # noqa: E402
+
+ROOT = str(BUNDLES)
+OUT = str(MEDIA / "live2d")
+TMP = str(MEDIA / "_l2d_tmp.unity3d")
+INDEX = str(MEDIA / "live2d_export.tsv")
 
 ROLE = re.compile(r"live2d/roles/([^/]+)/", re.I)
 MOC3_SIG = b"MOC3"

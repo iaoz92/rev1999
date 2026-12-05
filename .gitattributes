@@ -1,0 +1,27 @@
+# 统一 LF，避免 Windows/Linux 之间整文件 diff
+* text=auto eol=lf
+
+# 二进制
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.zip binary
+*.gz binary
+*.dat binary
+*.bnk binary
+*.wem binary
+*.so binary
+
+# 体积大、机器生成的文本：不展开 diff，不计入语言统计
+tables/**                -diff linguist-vendored
+story/**/*.jsonl         -diff linguist-generated
+story/**/*.txt           linguist-generated
+reference/**             linguist-documentation
+review/**                linguist-documentation
+考据/**                   linguist-documentation
+*.tsv                    linguist-documentation
+*.csv                    linguist-data
+assets/*.svg             linguist-vendored
+assets/*.json            linguist-vendored

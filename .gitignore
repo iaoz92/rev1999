@@ -3,6 +3,12 @@ dump/
 raw_configs/
 tools/
 
+# scripts/_paths.py 的默认暂存与媒体目录（提取过程中生成，可从设备重新拉取）
+_stage/
+_media/
+bundles/
+luabytes/
+
 # 早期不可信的中间产物，以及含个人凭据的临时脚本
 _archive/
 
@@ -11,9 +17,18 @@ _archive/
 /_audit*
 /_readme-preview*
 
-# 系统文件
+# 虚拟环境与依赖
+.venv/
+venv/
+env/
+*.egg-info/
+
+# 系统与编辑器
 Thumbs.db
 desktop.ini
 .DS_Store
+.idea/
+.vscode/
 __pycache__/
 *.pyc
+*.pyo

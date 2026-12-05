@@ -1,0 +1,6 @@
+# 运行 scripts/ 里的提取与统计脚本所需的最小依赖。
+# 只做「读仓库里的现成结果」时不需要安装任何东西。
+pycryptodome>=3.20     # configs/datacfg_*.dat 的 AES-256-CBC
+lz4>=4.3               # UnityFS 块解压
+UnityPy>=1.10          # bundles 解析、Live2D 导出
+Pillow>=10.0           # assets/ 图表与社交预览卡

@@ -1,6 +1,10 @@
-﻿<p align="center">
+<p align="center">
   <a href="README.md">简体中文</a> · <b>English</b>
 </p>
+
+> **Status**　Covers the Chinese client **3.9.0** (extracted 2026-09-11, last text pass 2026-09-26).
+> A new client version means re-running the pipeline — see [section 12](#12-updating-to-a-new-version).
+> **License**　Code MIT, curated work CC BY-NC 4.0, game text © Bluepoch Co., Ltd. — see [DATA-LICENSE.md](DATA-LICENSE.md).
 
 # Reverse: 1999 · Story Text Archive (Chinese Client 3.9.0)
 
@@ -112,7 +116,7 @@ rev1999/
 ├─ 表索引.tsv                     1885 tables: rows / columns / Chinese characters / serialized size
 │
 ├─ assets/                        SVG charts (zh / en x light / dark)
-│   └─ social-preview.png         social preview card 1280×640 (cannot be uploaded from a private repo; usable once public)
+│   └─ social-preview.png         social preview card 1280×640 (upload it under Settings → Social preview)
 ├─ 考据/                          text outside the story corpus (about 3.8 MB)
 │   ├─ 角色档案.txt               1,462 character profiles in "collection card" form
 │   ├─ 角色语音台词.txt           7,054 lines, grouped by 136 characters
@@ -159,7 +163,7 @@ rev1999/
 
 The following directories are **not included in this repository** (too large, or containing raw binaries), and can be pulled from the device again:
 `bundles/` (12 GB), `luabytes/`, `raw_configs/`, `dump/`, `tools/`, audio and Live2D.
-Audio and Live2D live outside the working directory: `〈媒体输出目录〉\`
+Audio and Live2D are not in this repository; they default to `REV1999_MEDIA` (`_media/`)
 
 ---
 
@@ -309,7 +313,7 @@ which the same set of scripts can extract.
 
 ## 7. Live2D and audio
 
-### Live2D (`〈媒体输出目录〉\live2d\`)
+### Live2D (`_media/live2d/`)
 - **199 character directories**, including multi-form variants (such as `300902_sufubi` / `300903_sufubi`)
 - `*.moc3`: the model itself (magic number check passes)
 - `motions/*.json`: motion curves (`MotionName` / `ParameterCurves` / `MotionLength`)
@@ -318,7 +322,7 @@ which the same set of scripts can extract.
 Extraction notes: the moc3 sits in the `_bytes` field of a MonoBehaviour — call `get_raw_data()` and search for the `MOC3` signature to locate it;
 Texture2D and AnimationClip are exported directly.
 
-### Audio (`〈媒体输出目录〉\audios_Android\`)
+### Audio (`_media/audios_Android/`)
 - Wwise format (`.bnk` containers + `.wem` audio), 3,632 files / 1.48 GB in total
 - **Not decoded**. For a listenable format, convert with `vgmstream`, or foobar2000 plus the vgmstream plugin
 - This repository **does not include audio**; the audio column of each story line is kept in the jsonl files, so any specific voice line can be traced back on demand
@@ -344,10 +348,32 @@ python scripts/export_live2d_full.py     # Live2D (requires UnityPy)
 python scripts/build_assets.py           # chart assets for this README + recompute 表索引.tsv
 ```
 
-Dependencies: `pycryptodome`, `lz4`, `UnityPy`, `Pillow`
+Dependencies are pinned in `requirements.txt` (`pycryptodome`, `lz4`, `UnityPy`, `Pillow`):
+
+```bash
+pip install -r requirements.txt
+```
+
+**No path is hard-coded.** `build_story_scripts.py` / `export_live2d_full.py` /
+`recover_schemas.py` / `scan_bundle_text.py` all resolve their directories through
+`scripts/_paths.py`, and every one of them can be overridden with an environment variable.
+The defaults keep the big, re-derivable inputs in `_stage/` and `_media/` inside the checkout
+(both git-ignored):
+
+| Variable | Default | Contents |
+|---|---|---|
+| `REV1999_ROOT` | repo root | base for every relative path |
+| `REV1999_STAGE` | `_stage/` | extracted intermediate data |
+| `REV1999_MEDIA` | `_media/` | Live2D, audio and other media output |
+| `REV1999_STORY_RAW` | `_stage/story_raw` | story TextAssets pulled out of the bundles |
+| `REV1999_BUNDLES_RAW` | `_stage/bundles_raw` | junk-prefixed `bundles/*.dat` |
+| `REV1999_LUA_FULL` | `_stage/lua_full` | decrypted LuaJIT bytecode |
 
 Running the first four in order is enough to produce every text artifact. `build_review.py` is the main pipeline; it rewrites
 the story text under `story/` and the checklists under `review/`.
+
+Self-check (the same command CI runs): `python scripts/validate_repo.py --strict` — it verifies
+encoding, line endings, JSON / JSONL / TSV structure, Markdown links and script syntax.
 
 > **Column positions were checked table by table**: in an early draft, the body column of 7 tables pointed at the wrong column
 > (`tip_dialog`, `bbs_main`, `v2a4_warmup_dialog`, `activity130/131_dialog`,
@@ -362,10 +388,87 @@ the story text under `story/` and the checklists under `review/`.
 
 ## 9. Notes
 
-- **Personal research and story analysis only.** Copyright belongs to Bluepoch Co., Ltd.; please do not redistribute or use commercially.
+- **Personal research and story analysis only.** The game text is © Bluepoch Co., Ltd.; this repository claims no rights over it and grants none to redistribute it. See [DATA-LICENSE.md](DATA-LICENSE.md).
 - Speaker coverage is documented in `IDENTITY_NOTES.md`. `{roleName}` is resolved from the game's own data;
   `？？？` **is not inferred**, and only the voice character ID the game uses is recorded.
 - **Branch lines** produced by player choices are all kept in their original positions, with no merging or deduplication — they are part of the story structure.
 - This repository contains no original game assets (`bundles/` 12 GB, `luabytes/`, `dump/`, audio);
   those directories are excluded through `.gitignore` and can be pulled from the device again.
 - Early intermediate artifacts built on heuristic speaker assignment are **not trustworthy** and have been removed from this repository; only the reproducible scripts remain.
+---
+
+## 10. License and citation
+
+| Content | License | Notes |
+|---|---|---|
+| `scripts/` (code) | **MIT** | use it, change it, redistribute it |
+| Curated work (`reference/`, `review/`, language alignment, table index, lore categories) | **CC BY-NC 4.0** | reuse with attribution, no commercial use |
+| Game text (`story/`, `tables/`, `考据/`) | **not ours to license** | © Bluepoch Co., Ltd. |
+
+Citation:
+
+```text
+iaoz92. Reverse: 1999 Story Text Archive (Chinese client 3.9.0). 2026.
+https://github.com/iaoz92/rev1999
+```
+
+`CITATION.cff` is in place, so GitHub's “Cite this repository” button exports BibTeX / APA directly.
+Full terms are in [`DATA-LICENSE.md`](DATA-LICENSE.md); takedown requests follow section 4 of that file.
+
+---
+
+## 11. Known gaps
+
+**In the data** (deliberately left blank, not overlooked):
+
+- `？？？` — 1,340 lines in the main story and 127 in the Third Door. Verified to be the “Path” narrative voice; the game never names it, so **nothing is inferred**.
+- Lines with no audio track to trace back — U002 (4 lines) and U003 (21 lines) can only be judged from context, so they stay blank.
+  Both live in `review/待判定_回填表.tsv`, which is the only open item left.
+- Column names exist as a **set** with no **order** (`reference/表字段名.json`); see the counter-examples in section 4.
+- English is incomplete — the Chinese client ships 6,208 English performance lines plus 4,570 English lines in the config tables. More needs the international client.
+- Audio is not decoded — the 3,632 Wwise files stay on the device and are not part of this repository.
+- The story corpus uses only 24 of the 1,885 config tables; roughly 4 million more Chinese characters remain unprocessed (see `本地素材盘点.md`).
+
+**In the pipeline** (the two things most likely to trip up someone reproducing this):
+
+- **Version sensitivity**: everything is pinned to 3.9.0. Any major update can change table schemas, encryption offsets and asset layout.
+- **Column positions are hand-verified** (`scripts/build_review.py`) rather than recovered from the Lua field order, so every new version needs that check again.
+
+---
+
+## 12. Updating to a new version
+
+```bash
+# 1. pull the new client data
+adb pull /sdcard/Android/data/com.shenlan.m.reverse1999/files/ResLib/Android/configs <local>/configs
+
+# 2. decrypt and split, then diff the index (new/removed tables, changed row and column counts)
+python scripts/split_tables.py
+git diff --stat 表索引.tsv
+
+# 3. re-verify column positions — the step that breaks first
+python scripts/recover_schemas.py
+python scripts/audit_schema_order.py      # exit code 1 means an offset is wrong
+
+# 4. rebuild the text artifacts in order
+python scripts/build_review.py            # main pipeline: speakers, scene scripts, review list, story body
+python scripts/build_stats.py
+python scripts/build_story_report.py
+python scripts/build_relationships.py
+python scripts/build_story_scripts.py
+python scripts/build_lang_subsets.py
+python scripts/find_english.py
+python scripts/build_assets.py
+
+# 5. self-check before committing
+python scripts/validate_repo.py --strict
+```
+
+If the `bundles/` layout changed too (the performance scripts live inside a bundle), the slot indices in
+`build_story_scripts.py` (`[11]` speaker, `[15]` text) need re-verification; run `scan_bundle_text.py` first to
+confirm which bundle still carries the text.
+
+Finish by updating the version in the header, the numbers in the data overview and the `assets/` charts.
+
+> In one line: a version bump rarely breaks the decryption (all three chains are stable). It breaks the **column positions** and the **script slot indices**.
+

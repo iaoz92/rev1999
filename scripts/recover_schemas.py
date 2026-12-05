@@ -20,14 +20,18 @@ except Exception:
 
 STR = re.compile(rb"[ -~]{2,80}")
 MODULE = re.compile(rb"modules/configs/excel2json/(lua_[a-z0-9_]+)\.lua")
-OUT = os.path.join("reference", "表字段名.json")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _paths import LUA_FULL, REFERENCE  # noqa: E402
+
+OUT = str(REFERENCE / "表字段名.json")
 
 # the decrypted LuaJIT bytecode lives outside the workspace; accept it from
-# either the local copy or the staging directory used during extraction
+# any of the usual locations, or point REV1999_LUA_FULL at it
 CANDIDATE_ROOTS = [
+    str(LUA_FULL),
     "lua_full",
-    os.environ.get("REV1999_LUA_FULL", r"D:\rev1999_stage\lua_full"),
     os.path.join("dump", "lua_full"),
+    os.path.join("_stage", "lua_full"),
 ]
 
 

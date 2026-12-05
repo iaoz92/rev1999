@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "重返未来：1999 剧情文本档案（国服 3.9.0）"
+message: "如果这份档案对你的考据或研究有用，按下面的格式引用。"
+type: dataset
+authors:
+  - alias: "iaoz92"
+    website: "https://github.com/iaoz92"
+repository-code: "https://github.com/iaoz92/rev1999"
+url: "https://github.com/iaoz92/rev1999"
+version: "3.9.0"
+date-released: "2026-09-26"
+license: "MIT"
+keywords:
+  - reverse 1999
+  - 重返未来1999
+  - game datamining
+  - story script extraction
+  - AES-256-CBC
+  - UnityFS
+  - IL2CPP
+  - AssetBundle
+abstract: >-
+  《重返未来：1999》国服 3.9.0 客户端的剧情文本档案：142,869 条演出台词、2,266 个剧本、
+  1,885 张配置表索引、1,707 个说话人，附三条加密链的解密原理与可复现脚本。
+  游戏原文版权归 Bluepoch Co., Ltd.，本仓库仅做文本整理与结构分析。

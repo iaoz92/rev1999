@@ -2,6 +2,10 @@
   <b>简体中文</b> · <a href="README.en.md">English</a>
 </p>
 
+> **状态**　覆盖国服 **3.9.0**（2026-09-11 提取，最后一轮文本加工 2026-09-26）。
+> 客户端出新版本后要重跑一遍流程，见[第十二节](#十二更新到新版本)。
+> **授权**　代码 MIT，整理成果 CC BY-NC 4.0，游戏原文版权归 Bluepoch Co., Ltd. —— 见 [DATA-LICENSE.md](DATA-LICENSE.md)。
+
 # 重返未来：1999 · 剧情文本档案（国服 3.9.0）
 
 <div align="center">
@@ -114,7 +118,7 @@ rev1999/
 ├─ 表索引.tsv                    1885 张表：行数 / 列数 / 汉字数 / 序列化体积
 │
 ├─ assets/                      图表 SVG（中文 / 英文 × 浅色 / 深色）
-│   └─ social-preview.png       社交预览卡 1280×640（私有仓库无法上传，转公开后可用）
+│   └─ social-preview.png       社交预览卡 1280×640（在仓库 Settings → Social preview 上传）
 ├─ 考据/                        剧情语料之外的文本（约 3.8 MB）
 │   ├─ 角色档案.txt               1,462 条「藏品卡」形式的角色设定
 │   ├─ 角色语音台词.txt           7,054 条，按 136 个角色分组
@@ -161,7 +165,7 @@ rev1999/
 
 以下目录**未纳入本仓库**（体积大或含原始二进制），可从设备重新拉取：
 `bundles/`（12 GB）、`luabytes/`、`raw_configs/`、`dump/`、`tools/`、音频与 Live2D。
-音频与 Live2D 存放于工作目录之外：`〈媒体输出目录〉\`
+音频与 Live2D 不进仓库，默认落在 `REV1999_MEDIA`（`_media/`）下
 
 ---
 
@@ -310,7 +314,7 @@ rev1999/
 
 ## 七、Live2D 与音频
 
-### Live2D（`〈媒体输出目录〉\live2d\`）
+### Live2D（`_media/live2d/`）
 - **199 个角色目录**，含多形态变体（如 `300902_sufubi` / `300903_sufubi`）
 - `*.moc3`：模型本体（魔数校验通过）
 - `motions/*.json`：动作曲线（`MotionName` / `ParameterCurves` / `MotionLength`）
@@ -319,7 +323,7 @@ rev1999/
 抽取要点：moc3 位于 MonoBehaviour 的 `_bytes` 字段，用 `get_raw_data()` 后搜 `MOC3` 签名定位；
 Texture2D 与 AnimationClip 直接导出。
 
-### 音频（`〈媒体输出目录〉\audios_Android\`）
+### 音频（`_media/audios_Android/`）
 - Wwise 格式（`.bnk` 容器 + `.wem` 音频），共 3,632 个文件 / 1.48 GB
 - **未解码**。如需可听格式，用 `vgmstream` 或 foobar2000 + vgmstream 插件转换
 - 本仓库**不收录音频**；剧情行的音频列已保留在 jsonl 中，可按需回溯到具体语音
@@ -345,10 +349,31 @@ python scripts/export_live2d_full.py     # Live2D（需 UnityPy）
 python scripts/build_assets.py           # 本 README 的图表资产 + 重算 表索引.tsv
 ```
 
-依赖：`pycryptodome`、`lz4`、`UnityPy`、`Pillow`
+依赖见 `requirements.txt`（`pycryptodome`、`lz4`、`UnityPy`、`Pillow`）：
+
+```bash
+pip install -r requirements.txt
+```
+
+**路径不写死在脚本里。** `build_story_scripts.py` / `export_live2d_full.py` /
+`recover_schemas.py` / `scan_bundle_text.py` 统一从 `scripts/_paths.py` 取目录，
+每个目录都能用环境变量覆盖，默认把所有大件放在仓库内的 `_stage/` 与 `_media/` 下
+（两者都在 `.gitignore` 里）：
+
+| 环境变量 | 默认值 | 内容 |
+|---|---|---|
+| `REV1999_ROOT` | 仓库根 | 所有相对路径的基准 |
+| `REV1999_STAGE` | `_stage/` | 提取出来的中间数据 |
+| `REV1999_MEDIA` | `_media/` | Live2D、音频等媒体输出 |
+| `REV1999_STORY_RAW` | `_stage/story_raw` | 从 bundles 挖出的剧情 TextAsset |
+| `REV1999_BUNDLES_RAW` | `_stage/bundles_raw` | 带垃圾头的 `bundles/*.dat` |
+| `REV1999_LUA_FULL` | `_stage/lua_full` | 解密后的 LuaJIT 字节码 |
 
 按顺序执行前四个即可得到全部文本产物。`build_review.py` 是主流程，
 会重写 `story/` 下的正文与 `review/` 下的清单。
+
+自检（CI 跑的就是这一条）：`python scripts/validate_repo.py --strict`，
+检查编码、换行、JSON / JSONL / TSV 结构、Markdown 链接和脚本语法。
 
 > **列位置已逐张核对**：早期草稿里有 7 张表的正文列指向了错误的列
 > （`tip_dialog`、`bbs_main`、`v2a4_warmup_dialog`、`activity130/131_dialog`、
@@ -363,10 +388,86 @@ python scripts/build_assets.py           # 本 README 的图表资产 + 重算 �
 
 ## 九、注意事项
 
-- **仅限个人研究 / 剧情分析**，版权归 Bluepoch Co., Ltd.，请勿传播或商用。
+- **仅限个人研究 / 剧情分析**。游戏原文版权归 Bluepoch Co., Ltd.，本仓库对这些文本不主张权利、也不授权他人再分发，详见 [DATA-LICENSE.md](DATA-LICENSE.md)。
 - 说话人覆盖情况见 `IDENTITY_NOTES.md`。`{roleName}` 已由游戏自身数据解析；
   `？？？` **未做推断**，仅记录游戏使用的语音角色号。
 - 玩家选项造成的**分支台词**全部保留在原位置，未做合并或去重——它们是剧情结构的一部分。
 - 本仓库不含游戏原始资源（`bundles/` 12 GB、`luabytes/`、`dump/`、音频），
   这些目录已通过 `.gitignore` 排除，可从设备重新拉取。
 - 早期基于启发式说话人的中间产物**不可信**，已从本仓库移除，仅保留可复现脚本。
+---
+
+## 十、授权与引用
+
+| 内容 | 授权 | 说明 |
+|---|---|---|
+| `scripts/` 代码 | **MIT** | 随便改、随便用、随便分发 |
+| 整理与统计成果（`reference/`、`review/`、多语言对齐、表索引、考据分类） | **CC BY-NC 4.0** | 可复制、可改造，需署名，不得商用 |
+| 游戏原文（`story/`、`tables/`、`考据/`） | **本仓库无权授权** | 著作权归 Bluepoch Co., Ltd. |
+
+引用格式：
+
+```text
+iaoz92. 重返未来：1999 剧情文本档案（国服 3.9.0）. 2026.
+https://github.com/iaoz92/rev1999
+```
+
+`CITATION.cff` 已经放好，GitHub 侧栏的「Cite this repository」能直接导出 BibTeX / APA。
+完整说明见 [`DATA-LICENSE.md`](DATA-LICENSE.md)；权利人若要移除某部分内容，走那份文件的第四节。
+
+---
+
+## 十一、已知缺口
+
+**数据层面**（都是明确留白，不是漏做）：
+
+- `？？？` —— 主线 1,340 行、第三扇门 127 行。已考证是「小径」旁白，游戏本身没给名字，**不做推断**。
+- 无音轨可反查的台词 —— U002 共 4 行、U003 共 21 行，只能靠上下文判断，留空待填。
+  这两项都在 `review/待判定_回填表.tsv`，是唯一还开着的口子。
+- 表字段名只有**集合**、没有**顺序**（`reference/表字段名.json`），实测反例见第四节。
+- 英文正文不全 —— 国服只带 6,208 条英文演出台词 + 4,570 条配置表英文；更完整的英文要另装国际服。
+- 音频未解码 —— 3,632 个 Wwise 文件在设备上，仓库不收。
+- 剧情语料只用了 1,885 张表里的 24 张，其余约 400 万字未系统整理（盘点见 `本地素材盘点.md`）。
+
+**工程层面**（公开后最影响别人复现的两点）：
+
+- **版本时效**：本档案锁定 3.9.0。游戏每次大版本都可能改表结构、加密偏移和资源布局。
+- **列位置是手写核定的**（`scripts/build_review.py`），不是从 Lua 顺序恢复的，换版本必须复核一遍。
+
+---
+
+## 十二、更新到新版本
+
+```bash
+# 1. 从设备拉新包
+adb pull /sdcard/Android/data/com.shenlan.m.reverse1999/files/ResLib/Android/configs <本地>/configs
+
+# 2. 解密拆表，跟旧版对索引（哪张表新增/删了、行数列数变了，一眼看出来）
+python scripts/split_tables.py
+git diff --stat 表索引.tsv
+
+# 3. 复核列位置——换版本最容易崩的一步
+python scripts/recover_schemas.py
+python scripts/audit_schema_order.py      # 退出码 1 = 发现错位
+
+# 4. 按顺序重建文本产物
+python scripts/build_review.py            # 主流程：说话人 + 场景脚本 + 待判定清单 + 剧情正文
+python scripts/build_stats.py
+python scripts/build_story_report.py
+python scripts/build_relationships.py
+python scripts/build_story_scripts.py
+python scripts/build_lang_subsets.py
+python scripts/find_english.py
+python scripts/build_assets.py
+
+# 5. 交卷前自检
+python scripts/validate_repo.py --strict
+```
+
+如果 `bundles/` 的布局也变了（演出脚本在包里），`build_story_scripts.py` 里的槽位下标
+（`[11]` 说话人、`[15]` 台词）要重新核对；`scan_bundle_text.py` 可以先扫一遍确认文本还在哪个包里。
+
+最后更新顶部版本号、数据速览的数字和 `assets/` 图表。
+
+> 一句话：换版本翻车的通常不是解密（三条链很稳），而是**列位置**和**剧本槽位下标**这两处。
+

@@ -28,9 +28,12 @@ try:
 except Exception:
     pass
 
-RAW = os.environ.get("REV1999_STORY_RAW", r"D:\rev1999_stage\story_raw")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _paths import STORY_RAW, STORY_DIR  # noqa: E402
+
+RAW = str(STORY_RAW)
 CJK = re.compile(r"[\u4e00-\u9fff]")
-STORY = "story"
+STORY = str(STORY_DIR)
 LANGS = ["zh", "zh_tw", "en", "ko", "ja", "", "", ""]
 
 
