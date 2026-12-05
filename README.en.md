@@ -99,7 +99,7 @@ rev1999/
 ├─ 表索引.tsv                    2,005 tables: rows / columns / CJK chars / serialized size
 ├─ assets/                       SVG charts (zh/en × light/dark) + social-preview.png
 ├─ 考据/                         Non-story lore (9 files / 4.2 MB: 1,507 profiles, 7,351 voice lines,
-│                                320 world docs, 747 event prose, 1,371 sign-in trivia, 839 items,
+│                                346 world docs, 747 event prose, 1,371 sign-in trivia, 839 items,
 │                                386 letters, 335 outfits, 601 roguelike curios)
 ├─ story/
 │  ├─ 剧情脚本全文.txt / 剧情脚本.jsonl   ★ Performance scripts (2,402 scripts / 152,086 lines, 5 langs + voice ID)
@@ -156,7 +156,7 @@ In 4.0.0, `luabytes/` mixes two payloads: XOR+gzip containers (`scripts/decrypt_
 | ----- | ----- | ----- | 
 | Simplified Chinese / **Japanese** / English / Korean / Traditional Chinese | 152,078 / **8,848** / 6,249 / 3,738 / 3,563 | 99.99% / **5.82%** / 4.11% / 2.46% / 2.34% | 
 
-Config tables contain another **4,772** embedded English lines (chiefly `character_voice` with 4,360 and `story_pictxt` with 48). The Chinese (`com.shenlan.m.reverse1999`) and global (`com.bluepoch.m.en.reverse1999`) clients are separate apps; fuller English story text requires running the same scripts against the global client.
+Config tables contain another **4,772** embedded English lines (chiefly `character_voice` with 4,360 and `story_pictxt` with 48) counted per entry; a row carrying several entries counts several times, 4,519 by row. The Chinese (`com.shenlan.m.reverse1999`) and global (`com.bluepoch.m.en.reverse1999`) clients are separate apps; fuller English story text requires running the same scripts against the global client.
 
 ## 6. Live2D & Audio
 

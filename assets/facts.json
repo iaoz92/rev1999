@@ -138,6 +138,7 @@
   "uniq_strings": 157192,
   "uniq_cjk": 3189245,
   "speakers": 1790,
-  "lore_bytes": 0,
-  "lore_files": 0
+  "lore_bytes": 4161146,
+  "lore_files": 10,
+  "game_version": "4.0.0"
 }

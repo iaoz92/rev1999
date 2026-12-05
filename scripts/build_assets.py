@@ -65,10 +65,10 @@ TEXT = {
     "zh": {
         "tag": "",
         "hero_title": "重返未来：1999　剧情文本提取成果",
-        "hero_sub": "国服 3.9.0　·　com.shenlan.m.reverse1999　·　三层加密全部破解，全流程可复现",
+        "hero_sub": "国服 {ver}　·　com.shenlan.m.reverse1999　·　三层加密全部破解，全流程可复现",
         "hero_stats": ["剧情演出台词", "剧本", "配置表", "说话人"],
         "speakers_title": "说话人类型分布",
-        "speakers_sub": "共 1,707 个说话人；台词条数 {total} 条，其中对白 {d} / 旁白 {n}",
+        "speakers_sub": "共 {speakers} 个说话人；台词条数 {total} 条，其中对白 {d} / 旁白 {n}",
         "speakers_cols": ["类型", "人数", "台词条数"],
         "speakers_foot": "「人数」为该类型下的不同说话人个数；颜色深浅仅表示条数多寡。",
         "chars_title": "台词量前 {n} 位",
@@ -84,17 +84,17 @@ TEXT = {
         "time_sub": "按脚本标题中的【X.Y】归类，覆盖 1.1 – {last} 共 {nv} 个版本 / {ns} 个剧本",
         "time_foot": "纵轴为剧本个数；阴影带用于区分大版本。",
         "social_title": "重返未来：1999　剧情文本档案",
-        "social_sub": "国服 3.9.0　·　三层加密全部破解，全流程可复现",
+        "social_sub": "国服 {ver}　·　三层加密全部破解，全流程可复现",
         "social_stats": ["演出台词", "剧本", "配置表", "说话人", "语言"],
-        "social_foot": "配置表 451 万字　｜　考据文本 3.8 MB　｜　版本跨度 1.1 – 3.9",
+        "social_foot": "配置表 {cjk_wan} 万字　｜　考据文本 {lore_mb} MB　｜　版本跨度 {vfirst} – {vlast}",
     },
     "en": {
         "tag": "-en",
         "hero_title": "Reverse: 1999　Extracted Story Text",
-        "hero_sub": "Chinese client 3.9.0 · three encryption layers cracked · reproducible",
+        "hero_sub": "Chinese client {ver} · three encryption layers cracked · reproducible",
         "hero_stats": ["Story lines", "Scripts", "Config tables", "Speakers"],
         "speakers_title": "Speakers by type",
-        "speakers_sub": "1,707 speakers · {total} lines · {d} dialogue / {n} narration",
+        "speakers_sub": "{speakers} speakers · {total} lines · {d} dialogue / {n} narration",
         "speakers_cols": ["Type", "Speakers", "Lines"],
         "speakers_foot": "\u201cSpeakers\u201d counts distinct speakers per type; shade encodes line count.",
         "chars_title": "Top {n} by line count",
@@ -110,11 +110,32 @@ TEXT = {
         "time_sub": "Grouped by the 【X.Y】 tag in script titles · 1.1 to {last} · {ns} scripts",
         "time_foot": "Y axis is the number of scripts; shaded bands separate major versions.",
         "social_title": "Reverse: 1999　Story Text Archive",
-        "social_sub": "Chinese client 3.9.0 · three encryption layers cracked · reproducible",
+        "social_sub": "Chinese client {ver} · three encryption layers cracked · reproducible",
         "social_stats": ["Story lines", "Scripts", "Config tables", "Speakers", "Languages"],
-        "social_foot": "4.51M CJK chars in config tables ｜ 3.8 MB of lore text ｜ versions 1.1 – 3.9",
+        "social_foot": "{cjk_m}M CJK chars in config tables ｜ {lore_mb} MB of lore text ｜ versions {vfirst} – {vlast}",
     },
 }
+
+# 换版本时改这里；README 与 facts.json 都从这里取，避免图里写死旧版本号
+GAME_VERSION = "4.0.0"
+
+
+def fmt(f):
+    """占位值：图表文案里所有 {xxx} 都由这里供给。"""
+    vers = f.get("versions") or [["?", 0]]
+    lore_mb = f.get("lore_bytes", 0) / 1048576.0
+    return dict(
+        ver=f.get("game_version", GAME_VERSION),
+        total=num(f["total"]), spoken=num(f["spoken"]),
+        narration=num(f["narration"]), scripts=num(f["scripts"]),
+        tables=num(f["tables"]), speakers=num(f["speakers"]),
+        d=num(f["spoken"]), n=num(f["narration"]),
+        cjk_wan=num(round(f["table_cjk"] / 10000)),
+        cjk_m="{:.2f}".format(f["table_cjk"] / 1e6),
+        lore_mb="{:.1f}".format(lore_mb) if lore_mb else "0",
+        vfirst=vers[0][0], vlast=vers[-1][0],
+    )
+
 
 # 标签列宽度：中文短、英文长，各用一套，避免英文标签顶到左边缘
 NAME_X = {"zh": 146, "en": 180}
@@ -320,7 +341,7 @@ def chart_hero(th, t, f):
     o = [rect(0, 0, W, 3, th["accent"])]
     o.append(eyebrow(40, 54, "ARCHIVE / 逆流档案馆", th["ink3"]))
     o.append(text(40, 104, t["hero_title"], SZ["h1"], th["ink"], SERIF))
-    o.append(text(40, 134, t["hero_sub"], SZ["sub"], th["ink2"]))
+    o.append(text(40, 134, t["hero_sub"].format(**fmt(f)), SZ["sub"], th["ink2"]))
     o.append(line(40, 168, W - 40, 168, th["rule"]))
     vals = [num(f["total"]), num(f["scripts"]), num(f["tables"]), num(f["speakers"])]
     cw = (W - 80) / len(vals)
@@ -335,8 +356,7 @@ def chart_hero(th, t, f):
 
 def chart_speakers(th, t, types, lang, f):
     o, y = page_head(t["speakers_title"],
-                     t["speakers_sub"].format(total=num(f["total"]), d=num(f["spoken"]),
-                                              n=num(f["narration"])))
+                     t["speakers_sub"].format(**fmt(f)))
     themeify(o, th)
     nx = NAME_X[lang]
     bx = nx + 12
@@ -484,7 +504,7 @@ def chart_social(th, t, f):
     o = [rect(0, 0, Ws, 6, th["accent"])]
     o.append(text(72, 108, "ARCHIVE / 逆流档案馆", 15, th["ink3"], MONO, ls="4"))
     o.append(text(72, 190, t["social_title"], 46, th["ink"], SERIF))
-    o.append(text(72, 244, t["social_sub"], 20, th["ink2"]))
+    o.append(text(72, 244, t["social_sub"].format(**fmt(f)), 20, th["ink2"]))
     o.append(line(72, 316, Ws - 72, 316, th["rule"]))
     vals = [num(f["total"]), num(f["scripts"]), num(f["tables"]), num(f["speakers"]), "4"]
     cw = (Ws - 144) / len(vals)
@@ -495,7 +515,7 @@ def chart_social(th, t, f):
         o.append(text(x, 412, v, 40, th["accent"], MONO))
         o.append(text(x, 442, lab, 17, th["ink2"]))
     o.append(line(72, 508, Ws - 72, 508, th["rule2"]))
-    o.append(text(72, 552, t["social_foot"], 15, th["ink3"], MONO))
+    o.append(text(72, 552, t["social_foot"].format(**fmt(f)), 15, th["ink3"], MONO))
     return svg(Ws, Hs, o, th)
 
 
@@ -537,6 +557,7 @@ def main():
         lore_bytes=dir_size(os.path.join(ROOT, "考据")),
         lore_files=len([f for f in glob.glob(os.path.join(ROOT, "考据", "*"))
                         if os.path.isfile(f)]),
+        game_version=GAME_VERSION,
     )
 
     for lang in ("zh", "en"):
